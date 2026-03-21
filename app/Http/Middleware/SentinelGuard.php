@@ -18,8 +18,9 @@ class SentinelGuard
     {
         $licenseKey = $request->header('X-License-Key') ?: $request->input('license_key');
         $apiSecret = $request->header('X-API-Secret') ?: $request->input('api_secret');
-        $domain = $request->getHost();
+        $domain = $request->header('Origin') ?: $request->getHost();
         $ip = $request->ip();
+        $hwid = $request->header('X-Hardware-ID'); // Server Serial / MAC Address
 
         if (!$licenseKey || !$apiSecret) {
             return response()->json(['error' => 'Unauthorized: Missing credentials'], 401);
@@ -34,13 +35,18 @@ class SentinelGuard
             return response()->json(['error' => 'Unauthorized: Invalid or inactive license'], 401);
         }
 
-        // Quad-Lock Check
-        if (($license->domain_lock && $license->domain_lock !== $domain) ||
-            ($license->ip_lock && $license->ip_lock !== $ip)) {
+        // Quad-Lock Check + Optional HWID
+        $domainMismatch = $license->domain_lock && $license->domain_lock !== $domain;
+        $ipMismatch = $license->ip_lock && $license->ip_lock !== $ip;
+        $hwidMismatch = $license->hwid_lock && $hwid && $license->hwid_lock !== $hwid;
 
+        if ($domainMismatch || $ipMismatch || $hwidMismatch) {
             $this->fraudService->reportBreach($license, $ip, $domain, $request->headers->all());
 
-            return response()->json(['error' => 'Unauthorized: Origin mismatch detected. License suspended.'], 401);
+            return response()->json([
+                'error' => 'Unauthorized: Origin mismatch detected. License suspended.',
+                'code' => 'ERR_BREACH_DETECTED'
+            ], 401);
         }
 
         return $next($request);

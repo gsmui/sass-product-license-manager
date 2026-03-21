@@ -15,6 +15,11 @@ mount(function ($licenseId) {
 
 $license = computed(fn () => License::find($this->licenseId));
 
+$onCooldown = computed(function () {
+    $cooldownDays = 30;
+    return $this->license->last_cooldown_at && $this->license->last_cooldown_at->diffInDays(now()) < $cooldownDays;
+});
+
 $updateLock = function (LicenseService $licenseService) {
     $this->message = '';
     $this->error = '';
@@ -55,8 +60,9 @@ $updateLock = function (LicenseService $licenseService) {
         </div>
 
         <button wire:click="updateLock"
+                @if($this->onCooldown) disabled @endif
                 class="w-full bg-[#FF003C] hover:bg-[#D00030] text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed shadow-[0_0_30px_rgba(255,0,0,0.2)]">
-            Update Origin Security
+            {{ $this->onCooldown ? 'COOLDOWN ACTIVE' : 'Update Origin Security' }}
         </button>
 
         @if($message) <div class="text-green-500 text-center text-xs font-bold uppercase tracking-wider animate-bounce">{{ $message }}</div> @endif
