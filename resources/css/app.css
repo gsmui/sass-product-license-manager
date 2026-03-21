@@ -3,59 +3,73 @@
 @theme {
     --color-background: #050505;
     --color-accent: #FF003C;
-    --font-space: 'Space Grotesk', sans-serif;
 }
 
 @layer base {
+    * {
+        border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
     body {
-        background-color: var(--color-background);
+        background-color: #050505;
         color: white;
-        font-family: var(--font-space);
+        font-family: 'Space Grotesk', sans-serif;
         overflow-x: hidden;
     }
 }
 
 @layer components {
     .glass {
-        background-color: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(24px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: rgba(15, 15, 15, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1.5rem;
     }
+
     .glass:hover {
-        background-color: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.2);
+        background-color: rgba(20, 20, 20, 0.7);
+        border-color: rgba(255, 0, 60, 0.2);
     }
-}
 
-.neon-border {
-    border: 1px solid rgba(255, 0, 60, 0.3);
-    box-shadow: 0 0 20px rgba(255, 0, 60, 0.1);
-}
+    .neon-border {
+        border: 1px solid rgba(255, 0, 60, 0.15);
+        box-shadow: 0 0 15px rgba(255, 0, 60, 0.05);
+    }
 
-.neon-border:hover {
-    border-color: rgba(255, 0, 60, 1);
-    box-shadow: 0 0 30px rgba(255, 0, 60, 0.3);
+    .btn-primary {
+        background-color: #FF003C;
+        color: white;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px -5px rgba(255, 0, 60, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px -5px rgba(255, 0, 60, 0.5);
+    }
 }
 
 .parallax-bg {
     position: fixed;
-    top: -10%;
-    left: -10%;
-    width: 120%;
-    height: 120%;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 0, 61, 0.05) 0%, transparent 70%);
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 0, 61, 0.03) 0%, transparent 70%);
     pointer-events: none;
     z-index: -1;
 }
 
-::-webkit-scrollbar {
-    width: 5px;
-}
-::-webkit-scrollbar-track {
-    background: #050505;
-}
-::-webkit-scrollbar-thumb {
-    background: #FF003C;
-    border-radius: 10px;
+.scroll-reveal {
+    /* Ensure visibility if JS fails */
+    opacity: 1;
 }

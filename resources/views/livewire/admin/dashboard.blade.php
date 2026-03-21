@@ -15,77 +15,83 @@ state([
 ?>
 
 <div class="min-h-screen bg-[#050505] text-white p-8">
-    <div class="grid grid-cols-12 grid-rows-12 gap-6 h-[calc(100vh-4rem)]">
-        <!-- Stats Bento -->
-        <div class="col-span-3 row-span-2 bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 flex flex-col justify-center">
-            <span class="text-xs uppercase text-gray-500 font-bold tracking-widest">Active Licenses</span>
-            <span class="text-4xl font-black text-[#FF003C]">{{ $activeCount }}</span>
-        </div>
-        <div class="col-span-3 row-span-2 bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 flex flex-col justify-center">
-            <span class="text-xs uppercase text-gray-500 font-bold tracking-widest">Terminated</span>
-            <span class="text-4xl font-black text-orange-500">{{ $terminatedCount }}</span>
-        </div>
-        <div class="col-span-3 row-span-2 bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 flex flex-col justify-center">
-            <span class="text-xs uppercase text-gray-500 font-bold tracking-widest">Total Breaches</span>
-            <span class="text-4xl font-black text-red-600">{{ $breachCount }}</span>
-        </div>
-        <div class="col-span-3 row-span-2 bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 flex flex-col justify-center">
-            <span class="text-xs uppercase text-gray-500 font-bold tracking-widest">Platform Rev</span>
-            <span class="text-4xl font-black text-green-500">${{ number_format($revenue, 2) }}</span>
-        </div>
-
-        <!-- Live Terminal -->
-        <div class="col-span-8 row-span-6">
-            @livewire('admin.breach-terminal')
+    <div class="max-w-[1400px] mx-auto space-y-6">
+        <!-- Stats Top Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass rounded-3xl p-8 flex flex-col justify-center border-white/10 hover:border-[#FF003C]/30 transition-all">
+                <span class="text-[10px] uppercase text-gray-500 font-black tracking-widest mb-1">Active Licenses</span>
+                <span class="text-4xl font-black text-[#FF003C] tracking-tighter">{{ $activeCount }}</span>
+            </div>
+            <div class="glass rounded-3xl p-8 flex flex-col justify-center border-white/10 hover:border-orange-500/30 transition-all">
+                <span class="text-[10px] uppercase text-gray-500 font-black tracking-widest mb-1">Suspended</span>
+                <span class="text-4xl font-black text-orange-500 tracking-tighter">{{ $terminatedCount }}</span>
+            </div>
+            <div class="glass rounded-3xl p-8 flex flex-col justify-center border-white/10 hover:border-red-600/30 transition-all">
+                <span class="text-[10px] uppercase text-gray-500 font-black tracking-widest mb-1">Total Breaches</span>
+                <span class="text-4xl font-black text-red-600 tracking-tighter">{{ $breachCount }}</span>
+            </div>
+            <div class="glass rounded-3xl p-8 flex flex-col justify-center border-white/10 hover:border-green-500/30 transition-all">
+                <span class="text-[10px] uppercase text-gray-500 font-black tracking-widest mb-1">Platform Rev</span>
+                <span class="text-4xl font-black text-green-500 tracking-tighter">${{ number_format($revenue, 2) }}</span>
+            </div>
         </div>
 
-        <!-- Chart Bento -->
-        <div class="col-span-8 row-span-4 bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 overflow-hidden">
-            <h4 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Integrity Distribution</h4>
-            <div id="integrityChart"></div>
-        </div>
+        <!-- Main Content Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Side: Terminal -->
+            <div class="lg:col-span-8">
+                @livewire('admin.breach-terminal')
+            </div>
 
-        <!-- Controls -->
-        <div class="col-span-4 row-span-10 flex flex-col gap-6">
-            @livewire('admin.kill-switch')
+            <!-- Right Side: Controls & Status -->
+            <div class="lg:col-span-4 space-y-6">
+                @livewire('admin.kill-switch')
 
-            <div class="flex-grow bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 overflow-hidden relative group">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#FF003C]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <h4 class="text-sm font-bold text-gray-400 mb-4 uppercase">System Status</h4>
-                <div class="space-y-4">
-                    <div class="w-full bg-gray-800 rounded-full h-1">
-                        <div class="bg-[#FF003C] h-1 rounded-full shadow-[0_0_8px_#FF003C]" style="width: 85%"></div>
+                <div class="glass rounded-3xl p-8 overflow-hidden relative group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#FF003C]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-8 h-8 rounded bg-white/5 border border-white/10 flex items-center justify-center text-xs">🚀</div>
+                        <h4 class="text-xs font-black text-white uppercase tracking-widest">System Status</h4>
                     </div>
-                    <p class="text-[10px] text-gray-500 uppercase">Load: 0.24 | Up: 99.9%</p>
-                    <div class="mt-4 pt-4 border-t border-white/5">
-                        <a href="/admin/breach-logs" class="text-xs text-[#FF003C] hover:underline font-bold uppercase tracking-widest">View History →</a>
-                    </div>
-                    <div>
-                        <a href="/admin/sellers" class="text-xs text-green-500 hover:underline font-bold uppercase tracking-widest">Manage Payouts →</a>
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                                <span class="text-gray-500">Core Load</span>
+                                <span class="text-[#FF003C]">Optimized</span>
+                            </div>
+                            <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden">
+                                <div class="bg-gradient-to-r from-[#FF003C] to-orange-500 h-1 rounded-full shadow-[0_0_10px_rgba(255,0,60,0.4)]" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div class="pt-6 border-t border-white/5 space-y-4">
+                            <a href="/admin/breach-logs" class="flex items-center justify-between text-[10px] text-[#FF003C] hover:text-white font-black uppercase tracking-widest transition-colors">
+                                <span>Security History</span>
+                                <span>→</span>
+                            </a>
+                            <a href="/admin/sellers" class="flex items-center justify-between text-[10px] text-green-500 hover:text-white font-black uppercase tracking-widest transition-colors">
+                                <span>Payout Protocol</span>
+                                <span>→</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script>
-        document.addEventListener('livewire:navigated', () => {
-            var options = {
-                series: [{{ $activeCount }}, {{ $terminatedCount }}],
-                chart: {
-                    type: 'donut',
-                    height: 250,
-                    foreColor: '#555'
-                },
-                labels: ['Active', 'Suspended'],
-                colors: ['#FF003C', '#f97316'],
-                stroke: { show: false },
-                dataLabels: { enabled: false },
-                legend: { position: 'bottom' }
-            };
-            var chart = new ApexCharts(document.querySelector("#integrityChart"), options);
-            chart.render();
-        });
-    </script>
+        <!-- Bottom: Chart -->
+        <div class="glass rounded-3xl p-12 overflow-hidden relative group">
+            <div class="flex justify-between items-center mb-8">
+                <h4 class="text-xs font-black text-gray-500 uppercase tracking-widest">Integrity Distribution</h4>
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+            </div>
+            <div class="h-[300px] flex items-center justify-center">
+                <div id="integrityChart"
+                     class="w-full max-w-[400px]"
+                     data-active="{{ $activeCount }}"
+                     data-suspended="{{ $terminatedCount }}"
+                     wire:ignore>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
