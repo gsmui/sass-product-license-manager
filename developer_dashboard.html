@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<!-- ⚡ Bolt Optimization: Added preconnect hints and subsetted Material Symbols font to reduce payload size and improve LCP -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pkgmcp | Forge Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&text=2_abcdeghiklmnoprstuvwy" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "tertiary": "#c5c0ff",
+              "inverse-on-surface": "#2d3137",
+              "on-primary-container": "#7768f3",
+              "surface-container-low": "#181c22",
+              "on-tertiary-container": "#7871d0",
+              "inverse-surface": "#dfe2eb",
+              "surface-tint": "#c6bfff",
+              "on-secondary": "#27313f",
+              "on-surface": "#dfe2eb",
+              "surface-container": "#1c2026",
+              "secondary-fixed-dim": "#bdc7d9",
+              "on-tertiary-fixed-variant": "#413996",
+              "primary-fixed-dim": "#c6bfff",
+              "on-primary": "#2900a0",
+              "on-error": "#690005",
+              "on-background": "#dfe2eb",
+              "on-secondary-container": "#afb9cb",
+              "tertiary-fixed-dim": "#c5c0ff",
+              "tertiary-fixed": "#e3dfff",
+              "secondary-container": "#404a59",
+              "on-tertiary": "#2a1f7e",
+              "on-tertiary-fixed": "#140067",
+              "primary": "#c6bfff",
+              "surface-container-lowest": "#0a0e14",
+              "secondary": "#bdc7d9",
+              "surface": "#10141a",
+              "surface-bright": "#353940",
+              "error": "#ffb4ab",
+              "error-container": "#93000a",
+              "inverse-primary": "#5847d2",
+              "outline-variant": "#45474b",
+              "surface-variant": "#31353c",
+              "outline": "#8f9095",
+              "on-primary-fixed": "#160066",
+              "on-secondary-fixed-variant": "#3d4756",
+              "surface-dim": "#10141a",
+              "tertiary-container": "#0b0049",
+              "on-surface-variant": "#c6c6cb",
+              "on-secondary-fixed": "#121c2a",
+              "secondary-fixed": "#d9e3f6",
+              "on-primary-fixed-variant": "#4029ba",
+              "primary-fixed": "#e4dfff",
+              "surface-container-high": "#262a31",
+              "background": "#10141a",
+              "primary-container": "#0d0048",
+              "surface-container-highest": "#31353c",
+              "on-error-container": "#ffdad6"
+            },
+            fontFamily: {
+              "headline": ["Space Grotesk"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #10141a;
+            color: #dfe2eb;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+<!-- SideNavBar Component -->
+<aside class="bg-[#181c22] border-r border-[#45474b]/15 docked left-0 h-screen w-64 flex flex-col p-4 space-y-4 fixed">
+<div class="px-2">
+<h1 class="text-lg font-bold text-[#c6bfff] mb-8 font-headline tracking-tighter">Forge Console</h1>
+<div class="flex items-center space-x-3 p-3 bg-[#1c2026] rounded-lg mb-8">
+<div class="h-10 w-10 rounded-full bg-[#262a31] flex items-center justify-center overflow-hidden border border-[#c6bfff]/20">
+<img alt="Developer Profile" class="h-full w-full object-cover" data-alt="Abstract minimalist developer avatar profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBX-Osl_kIfiWr56doliEkpVM-tPk17NT__icCDGqc5wnBDT2G2kD45o3Yrux8MqsJ8UAI5KRPJDbu32lG6CpaCBaR4xC8OcsIoYZNy1AaFc7iWnd3Eb6KH0cSsislXmGuftnQOK4Vjlc9-jzX-7Ff3YBhHpspTuaID0pSAAvE8D6EpFCsYBum2WNLfL5ZTv3Q83Bhb3j5LRRcyHwvYrZ7cOsWP_6uUejnXD5h7tAbGQas3KggadkbhXQA0h1CIoCr1vYco9x8NyACO"/>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-semibold text-[#dfe2eb] leading-none">Architect</span>
+<span class="text-[10px] text-gray-500 font-label uppercase tracking-widest mt-1">Verified Architect</span>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-2 no-border">
+<!-- Active: Overview -->
+<a class="flex items-center space-x-3 px-4 py-3 bg-[#262a31] text-[#c6bfff] rounded-lg font-semibold transition-transform translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body text-sm">Overview</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-[#1c2026] hover:text-gray-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-body text-sm">My Packages</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-[#1c2026] hover:text-gray-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-body text-sm">Sales Stats</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-[#1c2026] hover:text-gray-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span class="font-body text-sm">Analytics</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-[#1c2026] hover:text-gray-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="Key">key</span>
+<span class="font-body text-sm">Subscriptions</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-[#1c2026] hover:text-gray-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body text-sm">Settings</span>
+</a>
+</nav>
+<div class="pt-4 border-t border-[#45474b]/15 space-y-2">
+<button class="w-full bg-[#c6bfff] text-[#2900a0] font-bold py-2.5 rounded-md text-sm transition-transform active:scale-95">
+                Release Package
+            </button>
+<div class="flex justify-around pt-4 opacity-50">
+<span class="material-symbols-outlined cursor-pointer hover:text-[#c6bfff]" data-icon="help">help</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-[#c6bfff]" data-icon="玉_stet">settings_ethernet</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 flex-1 bg-[#10141a] p-8 overflow-y-auto">
+<!-- Top Context Header -->
+<header class="flex justify-between items-end mb-12">
+<div>
+<p class="text-xs font-label uppercase tracking-[0.2em] text-[#c6bfff] mb-1">Architecture Overview</p>
+<h2 class="text-4xl font-headline font-bold tracking-tight text-[#dfe2eb]">System Pulse</h2>
+</div>
+<div class="flex space-x-4">
+<button class="px-6 py-2 border border-[#45474b]/30 rounded-lg text-sm font-medium hover:bg-[#181c22] transition-colors">
+                    Export Report
+                </button>
+<button class="px-6 py-2 bg-gradient-to-r from-[#c6bfff] to-[#7768f3] text-[#2900a0] font-bold rounded-lg text-sm shadow-[0_0_20px_rgba(198,191,255,0.2)]">
+                    + New Server
+                </button>
+</div>
+</header>
+<!-- Bento Grid: Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+<!-- Total Earnings -->
+<div class="bg-[#181c22] p-8 rounded-xl relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<p class="text-[10px] font-label uppercase tracking-widest text-gray-500 mb-2">Total Earnings</p>
+<h3 class="text-3xl font-headline font-bold text-[#dfe2eb]">$128,492.00</h3>
+<div class="mt-4 flex items-center text-xs text-emerald-400 font-medium">
+<span class="material-symbols-outlined text-sm mr-1" data-icon="trending_up">trending_up</span>
+                    +12.5% from last month
+                </div>
+</div>
+<!-- Active Subscriptions -->
+<div class="bg-[#181c22] p-8 rounded-xl relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl" data-icon="group">group</span>
+</div>
+<p class="text-[10px] font-label uppercase tracking-widest text-gray-500 mb-2">Active Subscriptions</p>
+<h3 class="text-3xl font-headline font-bold text-[#dfe2eb]">1,204</h3>
+<div class="mt-4 flex items-center text-xs text-[#c6bfff] font-medium">
+<span class="material-symbols-outlined text-sm mr-1" data-icon="sync">sync</span>
+                    High retention active
+                </div>
+</div>
+<!-- Packages Sold -->
+<div class="bg-[#181c22] p-8 rounded-xl relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl" data-icon="shopping_cart">shopping_cart</span>
+</div>
+<p class="text-[10px] font-label uppercase tracking-widest text-gray-500 mb-2">Packages Sold</p>
+<h3 class="text-3xl font-headline font-bold text-[#dfe2eb]">4,821</h3>
+<div class="mt-4 flex items-center text-xs text-gray-400 font-medium">
+<span class="material-symbols-outlined text-sm mr-1" data-icon="package">package</span>
+                    Across 12 modules
+                </div>
+</div>
+</div>
+<!-- Main Analytics Section -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+<!-- Revenue & Installs Chart Area -->
+<div class="lg:col-span-2 bg-[#1c2026] p-8 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
+<div class="flex justify-between items-center mb-10">
+<h4 class="font-headline font-bold text-lg">Performance Pulse</h4>
+<div class="flex space-x-2">
+<span class="px-3 py-1 bg-[#262a31] rounded text-[10px] font-bold text-[#c6bfff] uppercase">Revenue</span>
+<span class="px-3 py-1 bg-[#10141a] rounded text-[10px] font-bold text-gray-500 uppercase">Installs</span>
+</div>
+</div>
+<!-- Mockup Chart -->
+<div class="h-64 flex items-end justify-between space-x-2 relative">
+<!-- Grid Lines -->
+<div class="absolute inset-0 flex flex-col justify-between opacity-10 pointer-events-none">
+<div class="border-t border-[#45474b]"></div>
+<div class="border-t border-[#45474b]"></div>
+<div class="border-t border-[#45474b]"></div>
+<div class="border-t border-[#45474b]"></div>
+</div>
+<!-- Simplified bar/line representation -->
+<div class="flex-1 bg-gradient-to-t from-[#c6bfff]/20 to-[#c6bfff]/40 h-[40%] rounded-t-sm relative group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$4.2k</div>
+</div>
+<div class="flex-1 bg-gradient-to-t from-[#c6bfff]/20 to-[#c6bfff]/40 h-[55%] rounded-t-sm relative group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$5.8k</div>
+</div>
+<div class="flex-1 bg-gradient-to-t from-[#c6bfff]/20 to-[#c6bfff]/40 h-[45%] rounded-t-sm relative group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$4.9k</div>
+</div>
+<div class="flex-1 bg-gradient-to-t from-[#c6bfff]/20 to-[#c6bfff]/40 h-[70%] rounded-t-sm relative group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$7.2k</div>
+</div>
+<div class="flex-1 bg-[#c6bfff] h-[90%] rounded-t-sm relative group shadow-[0_0_15px_rgba(198,191,255,0.3)]">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$9.4k</div>
+</div>
+<div class="flex-1 bg-gradient-to-t from-[#c6bfff]/20 to-[#c6bfff]/40 h-[65%] rounded-t-sm relative group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$6.8k</div>
+</div>
+<div class="flex-1 bg-gradient-to-t from-[#c6bfff]/20 to-[#c6bfff]/40 h-[80%] rounded-t-sm relative group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#262a31] text-[10px] px-2 py-1 rounded hidden group-hover:block">$8.1k</div>
+</div>
+</div>
+<div class="flex justify-between mt-4 text-[10px] text-gray-500 font-label">
+<span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+</div>
+</div>
+<!-- Recent Sales Stats -->
+<div class="bg-[#181c22] rounded-xl flex flex-col h-full">
+<div class="p-6 border-b border-[#45474b]/15">
+<h4 class="font-headline font-bold text-lg">Sales Stream</h4>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-4">
+<!-- Transaction 1 -->
+<div class="p-4 bg-[#1c2026] rounded-lg border-l-2 border-[#c6bfff]">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-bold text-[#dfe2eb]">Hyper-Scale MCP</span>
+<span class="text-xs text-emerald-400 font-bold">$1,250.00</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-gray-500 uppercase">Platform Fee (5%)</span>
+<span class="text-[10px] text-error font-mono">-$62.50</span>
+</div>
+<p class="text-[10px] text-[#c6bfff] mt-2 font-mono">NET: $1,187.50</p>
+</div>
+<!-- Transaction 2 -->
+<div class="p-4 bg-[#1c2026] rounded-lg">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-bold text-[#dfe2eb]">Auth-Guard Node</span>
+<span class="text-xs text-emerald-400 font-bold">$499.00</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-gray-500 uppercase">Platform Fee</span>
+<span class="text-[10px] text-gray-400 font-mono">$0.00</span>
+</div>
+<p class="text-[10px] text-gray-400 mt-2 font-mono">NET: $499.00</p>
+</div>
+<!-- Transaction 3 -->
+<div class="p-4 bg-[#1c2026] rounded-lg border-l-2 border-[#c6bfff]">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-bold text-[#dfe2eb]">Vector-Flow Pro</span>
+<span class="text-xs text-emerald-400 font-bold">$2,100.00</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-gray-500 uppercase">Platform Fee (5%)</span>
+<span class="text-[10px] text-error font-mono">-$105.00</span>
+</div>
+<p class="text-[10px] text-[#c6bfff] mt-2 font-mono">NET: $1,995.00</p>
+</div>
+</div>
+</div>
+</div>
+<!-- My Packages Section -->
+<section>
+<div class="flex justify-between items-center mb-6">
+<h4 class="font-headline font-bold text-xl">My Packages</h4>
+<button class="text-xs text-[#c6bfff] hover:underline uppercase tracking-widest font-bold">View Catalog</button>
+</div>
+<div class="bg-[#181c22] rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-[#1c2026]">
+<th class="px-6 py-4 text-[10px] font-label uppercase tracking-widest text-gray-500">Package Entity</th>
+<th class="px-6 py-4 text-[10px] font-label uppercase tracking-widest text-gray-500">Version</th>
+<th class="px-6 py-4 text-[10px] font-label uppercase tracking-widest text-gray-500">Status</th>
+<th class="px-6 py-4 text-[10px] font-label uppercase tracking-widest text-gray-500">Sales</th>
+<th class="px-6 py-4 text-[10px] font-label uppercase tracking-widest text-gray-500 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#45474b]/10">
+<!-- Package 1 -->
+<tr class="hover:bg-[#1c2026] transition-colors group">
+<td class="px-6 py-5">
+<div class="flex items-center">
+<div class="h-8 w-8 bg-[#262a31] rounded flex items-center justify-center mr-3 text-[#c6bfff]">
+<span class="material-symbols-outlined text-sm" data-icon="terminal">terminal</span>
+</div>
+<span class="font-semibold text-sm">Hyper-Scale MCP Core</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-mono text-gray-400">v2.4.0</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded uppercase">Active</span>
+</td>
+<td class="px-6 py-5 text-sm font-medium">1,244</td>
+<td class="px-6 py-5 text-right">
+<button class="text-gray-500 hover:text-[#c6bfff]">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Package 2 -->
+<tr class="hover:bg-[#1c2026] transition-colors group">
+<td class="px-6 py-5">
+<div class="flex items-center">
+<div class="h-8 w-8 bg-[#262a31] rounded flex items-center justify-center mr-3 text-[#c6bfff]">
+<span class="material-symbols-outlined text-sm" data-icon="security">security</span>
+</div>
+<span class="font-semibold text-sm">Auth-Guard Node</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-mono text-gray-400">v1.0.2</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded uppercase">Active</span>
+</td>
+<td class="px-6 py-5 text-sm font-medium">892</td>
+<td class="px-6 py-5 text-right">
+<button class="text-gray-500 hover:text-[#c6bfff]">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Package 3 -->
+<tr class="hover:bg-[#1c2026] transition-colors group">
+<td class="px-6 py-5">
+<div class="flex items-center">
+<div class="h-8 w-8 bg-[#262a31] rounded flex items-center justify-center mr-3 text-amber-400">
+<span class="material-symbols-outlined text-sm" data-icon="pending_actions">pending_actions</span>
+</div>
+<span class="font-semibold text-sm">Vector-Flow Pro</span>
+</div>
+</td>
+<td class="px-6 py-5 text-sm font-mono text-gray-400">v3.0.0-rc1</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-amber-500/10 text-amber-400 text-[10px] font-bold rounded uppercase">Pending</span>
+</td>
+<td class="px-6 py-5 text-sm font-medium">--</td>
+<td class="px-6 py-5 text-right">
+<button class="text-gray-500 hover:text-[#c6bfff]">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Footer for context (Usually inside main on complex apps) -->
+<footer class="fixed bottom-0 right-0 left-64 bg-[#10141a] border-t border-[#45474b]/15 px-8 py-4 flex justify-between items-center z-10">
+<p class="text-[10px] font-label uppercase tracking-widest text-gray-500">© 2024 PKGMCP. THE ARCHITECTURAL PULSE FOR ENGINEERS.</p>
+<div class="flex space-x-6">
+<a class="text-[10px] font-label uppercase tracking-widest text-gray-500 hover:text-[#c6bfff] transition-colors" href="#">Documentation</a>
+<a class="text-[10px] font-label uppercase tracking-widest text-gray-500 hover:text-[#c6bfff] transition-colors" href="#">API Status</a>
+<a class="text-[10px] font-label uppercase tracking-widest text-gray-500 hover:text-[#c6bfff] transition-colors" href="#">Privacy</a>
+</div>
+</footer>
+</body></html>
