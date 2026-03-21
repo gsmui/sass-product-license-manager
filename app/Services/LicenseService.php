@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\License;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
+
+class LicenseService
+{
+    public function generateKeys(): array
+    {
+        return [
+            'license_key' => 'LIC-' . Str::upper(Str::random(16)),
+            'api_secret' => 'SEC-' . Str::upper(Str::random(32)),
+        ];
+    }
+
+    public function updateLock(License $license, string $domain, string $ip): array
+    {
+        $cooldownDays = 30;
+
+        if ($license->last_cooldown_at && $license->last_cooldown_at->diffInDays(now()) < $cooldownDays) {
+            return [
+                'success' => false,
+                'error' => "Cooldown active. You can update your locks again in " . ($cooldownDays - $license->last_cooldown_at->diffInDays(now())) . " days."
+            ];
+        }
+
+        $license->update([
+            'domain_lock' => $domain,
+            'ip_lock' => $ip,
+            'last_cooldown_at' => now(),
+        ]);
+
+        return ['success' => true];
+    }
+}
