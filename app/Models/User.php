@@ -21,7 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'balance',
+        'available_balance',
+        'pending_balance',
         'telegram_chat_id',
         'status',
     ];
@@ -46,7 +47,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'balance' => 'decimal:2',
+            'available_balance' => 'decimal:2',
+            'pending_balance' => 'decimal:2',
         ];
     }
 
@@ -63,5 +65,10 @@ class User extends Authenticatable
     public function breachLogs(): HasMany
     {
         return $this->hasMany(BreachLog::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
     }
 }

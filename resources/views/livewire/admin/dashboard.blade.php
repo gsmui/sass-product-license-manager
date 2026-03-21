@@ -9,7 +9,7 @@ state([
     'activeCount' => fn () => License::where('is_active', true)->count(),
     'terminatedCount' => fn () => License::where('is_active', false)->count(),
     'breachCount' => fn () => BreachLog::count(),
-    'revenue' => fn () => User::sum('balance'),
+    'revenue' => fn () => User::sum('available_balance') + User::sum('pending_balance'),
 ]);
 
 ?>
@@ -35,8 +35,14 @@ state([
         </div>
 
         <!-- Live Terminal -->
-        <div class="col-span-8 row-span-10">
+        <div class="col-span-8 row-span-6">
             @livewire('admin.breach-terminal')
+        </div>
+
+        <!-- Chart Bento -->
+        <div class="col-span-8 row-span-4 bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 overflow-hidden">
+            <h4 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Integrity Distribution</h4>
+            <div id="integrityChart"></div>
         </div>
 
         <!-- Controls -->
@@ -45,14 +51,41 @@ state([
 
             <div class="flex-grow bg-gray-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 overflow-hidden relative group">
                 <div class="absolute inset-0 bg-gradient-to-br from-[#FF003C]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <h4 class="text-sm font-bold text-gray-400 mb-4 uppercase">System Integrity</h4>
+                <h4 class="text-sm font-bold text-gray-400 mb-4 uppercase">System Status</h4>
                 <div class="space-y-4">
                     <div class="w-full bg-gray-800 rounded-full h-1">
                         <div class="bg-[#FF003C] h-1 rounded-full shadow-[0_0_8px_#FF003C]" style="width: 85%"></div>
                     </div>
                     <p class="text-[10px] text-gray-500 uppercase">Load: 0.24 | Up: 99.9%</p>
+                    <div class="mt-4 pt-4 border-t border-white/5">
+                        <a href="/admin/breach-logs" class="text-xs text-[#FF003C] hover:underline font-bold uppercase tracking-widest">View History →</a>
+                    </div>
+                    <div>
+                        <a href="/admin/sellers" class="text-xs text-green-500 hover:underline font-bold uppercase tracking-widest">Manage Payouts →</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        document.addEventListener('livewire:navigated', () => {
+            var options = {
+                series: [{{ $activeCount }}, {{ $terminatedCount }}],
+                chart: {
+                    type: 'donut',
+                    height: 250,
+                    foreColor: '#555'
+                },
+                labels: ['Active', 'Suspended'],
+                colors: ['#FF003C', '#f97316'],
+                stroke: { show: false },
+                dataLabels: { enabled: false },
+                legend: { position: 'bottom' }
+            };
+            var chart = new ApexCharts(document.querySelector("#integrityChart"), options);
+            chart.render();
+        });
+    </script>
 </div>
