@@ -4,30 +4,43 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\License;
-use Illuminate\Support\Facades\Log;
+use App\Models\PayoutLog;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PayoutProcessed;
 
 class AdminActionService
 {
-    public function restoreLicense(int $licenseId): bool
+    public function releaseSettlement(User $seller): array
     {
-        $license = License::find($licenseId);
-        if ($license) {
-            $license->update(['is_active' => true]);
-            Log::info("License {$licenseId} restored by Admin.");
-            return true;
+        if ($seller->available_balance <= 0) {
+            return ['success' => false, 'error' => 'INSIGHT: Insufficient liquid assets for settlement.'];
         }
-        return false;
+
+        $amount = $seller->available_balance;
+
+        \DB::transaction(function () use ($seller, $amount) {
+            PayoutLog::create([
+                'user_id' => $seller->id,
+                'amount' => $amount,
+                'status' => 'processed',
+                'processed_at' => now(),
+            ]);
+
+            $seller->update(['available_balance' => 0]);
+
+            // Mail::to($seller->email)->send(new PayoutProcessed($amount));
+        });
+
+        return ['success' => true, 'amount' => $amount];
     }
 
-    public function banUser(int $userId): bool
+    public function toggleAccess(User $user): void
     {
-        $user = User::find($userId);
-        if ($user) {
-            $user->update(['status' => 'banned']);
+        $user->status = $user->status === 'active' ? 'suspended' : 'active';
+        $user->save();
+
+        if ($user->status === 'suspended') {
             $user->licenses()->update(['is_active' => false]);
-            Log::info("User {$userId} banned and licenses terminated by Admin.");
-            return true;
         }
-        return false;
     }
 }

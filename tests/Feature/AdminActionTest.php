@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\License;
-use App\Models\Product;
 use App\Models\User;
+use App\Models\License;
+use App\Services\AdminActionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,38 +12,41 @@ class AdminActionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_restores_license()
+    public function test_admin_can_release_settlement()
     {
-        $user = User::factory()->create();
-        $product = Product::create(['name' => 'Test', 'price' => 10]);
-        $license = License::create([
-            'user_id' => $user->id,
-            'product_id' => $product->id,
-            'license_key' => 'LIC-1',
-            'api_secret' => 'SEC-1',
-            'is_active' => false,
+        $seller = User::factory()->create(['available_balance' => 1000]);
+        $service = new AdminActionService();
+
+        $result = $service->releaseSettlement($seller);
+
+        $this->assertTrue($result['success']);
+        $this->assertEquals(1000, $result['amount']);
+        $this->assertEquals(0, $seller->fresh()->available_balance);
+        $this->assertDatabaseHas('payout_logs', [
+            'user_id' => $seller->id,
+            'amount' => 1000,
+            'status' => 'processed'
         ]);
-
-        $this->post(route('admin.restore', $license->id));
-
-        $this->assertTrue($license->refresh()->is_active);
     }
 
-    public function test_it_bans_user_and_terminates_licenses()
+    public function test_admin_can_toggle_user_access()
     {
-        $user = User::factory()->create();
-        $product = Product::create(['name' => 'Test', 'price' => 10]);
-        $license = License::create([
+        $user = User::factory()->create(['status' => 'active']);
+        $license = License::factory()->create([
             'user_id' => $user->id,
-            'product_id' => $product->id,
-            'license_key' => 'LIC-1',
-            'api_secret' => 'SEC-1',
-            'is_active' => true,
+            'is_active' => true
         ]);
 
-        $this->post(route('admin.ban', $user->id));
+        $service = new AdminActionService();
 
-        $this->assertEquals('banned', $user->refresh()->status);
-        $this->assertFalse($license->refresh()->is_active);
+        // Toggle to suspended
+        $service->toggleAccess($user);
+
+        $this->assertEquals('suspended', $user->fresh()->status);
+        $this->assertFalse($license->fresh()->is_active);
+
+        // Toggle back to active
+        $service->toggleAccess($user);
+        $this->assertEquals('active', $user->fresh()->status);
     }
 }
