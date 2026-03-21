@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\License;
 use App\Models\Transaction;
 use App\Services\LicenseService;
+use App\Services\AdminActionService;
 use App\Mail\LicenseGenerated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,32 @@ use Illuminate\Support\Facades\Mail;
 
 class WebhookController extends Controller
 {
+    public function handleTelegram(Request $request, AdminActionService $adminActionService)
+    {
+        $update = $request->all();
+
+        if (isset($update['callback_query'])) {
+            $callback = $update['callback_query'];
+            $data = $callback['data'];
+
+            if (str_starts_with($data, 'restore_')) {
+                $licenseId = str_replace('restore_', '', $data);
+                $license = License::find($licenseId);
+                if ($license) {
+                    $adminActionService->restoreLicense($license);
+                }
+            } elseif (str_starts_with($data, 'ban_')) {
+                $userId = str_replace('ban_', '', $data);
+                $user = User::find($userId);
+                if ($user) {
+                    $adminActionService->banUser($user);
+                }
+            }
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+
     public function handleStripe(Request $request, LicenseService $licenseService)
     {
         $data = $request->all();

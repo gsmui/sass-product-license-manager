@@ -39,8 +39,19 @@ class AdminActionService
         $user->status = $user->status === 'active' ? 'suspended' : 'active';
         $user->save();
 
-        if ($user->status === 'suspended') {
+        if ($user->status === 'suspended' || $user->status === 'banned') {
             $user->licenses()->update(['is_active' => false]);
         }
+    }
+
+    public function restoreLicense(License $license): void
+    {
+        $license->update(['is_active' => true]);
+    }
+
+    public function banUser(User $user): void
+    {
+        $user->update(['status' => 'banned']);
+        $user->licenses()->update(['is_active' => false]);
     }
 }
