@@ -22,8 +22,14 @@ class FraudService
 
     public function reportBreach(License $license, string $ip, string $domain, array $headers = [])
     {
-        // Suspend license
-        $license->update(['is_active' => false]);
+        // Increment mismatch strikes
+        $license->increment('mismatch_count');
+
+        $isTerminated = false;
+        if ($license->mismatch_count >= 3) {
+            $license->update(['is_active' => false]);
+            $isTerminated = true;
+        }
 
         // Log breach
         $breach = BreachLog::create([
@@ -36,31 +42,41 @@ class FraudService
         ]);
 
         // Send Telegram alert
-        $this->sendTelegramAlert($license, $breach);
+        $this->sendTelegramAlert($license, $breach, $isTerminated);
 
         return $breach;
     }
 
     protected function getGeoData(string $ip): array
     {
-        // Simple mock for geo data
-        return [
-            'city' => 'Unknown',
-            'country' => 'Unknown',
+        // Enhanced Geo-IP mock for demonstration
+        $geoMap = [
+            '127.0.0.1' => ['city' => 'Localhost', 'country' => 'Development'],
+            '8.8.8.8' => ['city' => 'Mountain View', 'country' => 'USA'],
+        ];
+
+        return $geoMap[$ip] ?? [
+            'city' => 'Unknown Terminal',
+            'country' => 'Global Entry',
         ];
     }
 
-    protected function sendTelegramAlert(License $license, BreachLog $breach)
+    protected function sendTelegramAlert(License $license, BreachLog $breach, bool $isTerminated)
     {
         $chatId = env('TELEGRAM_ADMIN_CHAT_ID');
         if (!$chatId) return;
 
+        $statusText = $isTerminated ? "*LICENSE AUTO-TERMINATED*" : "STRIKE {$license->mismatch_count}/3";
+        $geo = $breach->geo_data;
+
         $message = "🚨 *BREACH DETECTED* 🚨\n\n";
-        $message .= "User ID: {$license->user_id}\n";
-        $message .= "License: {$license->license_key}\n";
-        $message .= "IP: {$breach->attempted_ip}\n";
-        $message .= "Domain: {$breach->attempted_domain}\n";
-        $message .= "Status: *LICENSE AUTO-TERMINATED*";
+        $message .= "User ID: #{$license->user_id}\n";
+        $message .= "License ID: #{$license->id}\n";
+        $message .= "License Key: `{$license->license_key}`\n";
+        $message .= "Origin IP: `{$breach->attempted_ip}`\n";
+        $message .= "Geo-Data: {$geo['city']}, {$geo['country']}\n";
+        $message .= "Target Domain: `{$breach->attempted_domain}`\n";
+        $message .= "Status: {$statusText}";
 
         $inline_keyboard = [
             'inline_keyboard' => [
@@ -81,6 +97,9 @@ class FraudService
                 'parse_mode' => 'Markdown',
                 'reply_markup' => json_encode($inline_keyboard),
             ]);
+
+            // Dispatch event for real-time terminal
+            event(new \App\Events\BreachDetected($breach));
         } catch (\Exception $e) {
             Log::error("Telegram Alert Failed: " . $e->getMessage());
         }
