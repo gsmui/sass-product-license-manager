@@ -62,7 +62,7 @@ class SentinelGuardTest extends TestCase
             ->assertJson(['success' => true]);
     }
 
-    public function test_it_blocks_and_suspends_on_domain_mismatch()
+    public function test_it_blocks_and_increments_strikes_on_mismatch()
     {
         $user = User::factory()->create();
         $product = Product::create(['name' => 'Test', 'price' => 10]);
@@ -73,6 +73,7 @@ class SentinelGuardTest extends TestCase
             'api_secret' => 'SEC-VALID',
             'domain_lock' => 'authorized.com',
             'is_active' => true,
+            'mismatch_count' => 0,
         ]);
 
         // Request from localhost (mismatch)
@@ -82,12 +83,69 @@ class SentinelGuardTest extends TestCase
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
+            ->assertJson([
+                'error' => 'Unauthorized: Security mismatch detected.',
+                'strikes' => 1
+            ]);
+
+        $this->assertTrue($license->fresh()->is_active);
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
+    }
+
+    public function test_it_suspends_license_after_3_strikes()
+    {
+        $user = User::factory()->create();
+        $product = Product::create(['name' => 'Test', 'price' => 10]);
+        $license = License::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'license_key' => 'LIC-VALID',
+            'api_secret' => 'SEC-VALID',
+            'domain_lock' => 'authorized.com',
+            'is_active' => true,
+            'mismatch_count' => 2,
+        ]);
+
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
+
+        $response->assertStatus(401)
+            ->assertJson(['strikes' => 3]);
 
         $this->assertFalse($license->fresh()->is_active);
-        $this->assertDatabaseHas('breach_logs', [
-            'license_id' => $license->id,
-            'attempted_domain' => 'localhost',
+    }
+
+    public function test_it_validates_hwid_lock()
+    {
+        $user = User::factory()->create();
+        $product = Product::create(['name' => 'Test', 'price' => 10]);
+        $license = License::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'license_key' => 'LIC-VALID',
+            'api_secret' => 'SEC-VALID',
+            'hwid_lock' => 'HWID-123',
+            'is_active' => true,
         ]);
+
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+            'X-Hardware-ID' => 'HWID-WRONG',
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
+
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+            'X-Hardware-ID' => 'HWID-123',
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertEquals(0, $license->fresh()->mismatch_count);
     }
 }

@@ -43,4 +43,29 @@ class AdminActionService
             $user->licenses()->update(['is_active' => false]);
         }
     }
+
+    /**
+     * Settle Seller Balances
+     * Moves 'pending_balance' to 'available_balance' for the given user.
+     */
+    public function settleBalances(User $seller): void
+    {
+        if ($seller->pending_balance <= 0) return;
+
+        \DB::transaction(function () use ($seller) {
+            $amount = $seller->pending_balance;
+
+            $seller->available_balance += $amount;
+            $seller->pending_balance = 0;
+            $seller->save();
+
+            // Log settlement as a transaction
+            $seller->transactions()->create([
+                'amount' => $amount,
+                'type' => 'settlement',
+                'status' => 'completed',
+                'description' => "Balance settlement: Escrow released to liquid balance."
+            ]);
+        });
+    }
 }

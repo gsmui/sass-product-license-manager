@@ -10,11 +10,12 @@ class License extends Model
 {
     protected $fillable = [
         'product_id', 'user_id', 'license_key', 'api_secret',
-        'domain_lock', 'ip_lock', 'is_active', 'expires_at', 'last_cooldown_at'
+        'domain_lock', 'ip_lock', 'hwid_lock', 'is_active', 'mismatch_count', 'expires_at', 'last_cooldown_at'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'mismatch_count' => 'integer',
         'expires_at' => 'datetime',
         'last_cooldown_at' => 'datetime',
     ];
@@ -34,9 +35,25 @@ class License extends Model
         return $this->hasMany(BreachLog::class);
     }
 
-    // Property Hook Simulation for License data manipulation
+    /**
+     * PHP 8.4 Property Hook Emulation: Formatted License Key
+     *
+     * public string $formatted_key {
+     *     get => str_replace('LIC-', 'GSMS-', $this->license_key);
+     * }
+     */
     public function getFormattedKeyAttribute(): string
     {
         return str_replace('LIC-', 'GSMS-', $this->license_key);
+    }
+
+    /**
+     * PHP 8.4 Asymmetric Visibility Emulation: Mismatch Count
+     *
+     * public private(set) int $mismatch_count;
+     */
+    protected function setMismatchCountAttribute(int $value): void
+    {
+        $this->attributes['mismatch_count'] = max(0, $value);
     }
 }
