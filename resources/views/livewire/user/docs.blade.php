@@ -1,69 +1,87 @@
 <?php
 
-use function Livewire\Volt\{state};
+use function Livewire\Volt\{state, computed};
 
-state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
+state(['activeTab' => 'php']);
 
-?>
+$tabs = [
+    'php' => 'Laravel / PHP',
+    'python' => 'Python',
+    'nodejs' => 'Node.js',
+];
 
-<div class="bg-[#050505] min-h-screen p-12 text-white relative">
-    <div class="max-w-7xl mx-auto">
-        <div class="mb-16 flex items-center gap-6">
-            <h1 class="text-5xl font-black text-white tracking-tighter uppercase">DEVELOPER <span class="text-[#FF003C]">DOCS</span></h1>
-            <div class="h-[1px] flex-grow bg-gradient-to-r from-[#FF003C] to-transparent"></div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <!-- PHP Code -->
-            <div class="space-y-4 glass p-8 rounded-3xl border-white/10 hover:border-[#FF003C]/30 transition-all scroll-reveal">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-8 h-8 rounded bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-500 text-[10px] font-black uppercase">PHP</div>
-                    <span class="text-gray-400 font-black uppercase text-[10px] tracking-widest">Laravel Integration</span>
-                </div>
-                <pre class="bg-black/50 p-6 rounded-2xl border border-white/5 text-[11px] text-gray-300 font-mono leading-relaxed overflow-x-auto selection:bg-indigo-500/30">
+$snippets = [
+    'php' => <<<PHP
 Http::withHeaders([
-    'X-License-Key' => '{{ $licenseKey }}',
-    'X-API-Secret' => '{{ $apiSecret }}',
-])->get('https://api.gsmserver.com/v1/validate');
-                </pre>
-            </div>
-
-            <!-- Python Code -->
-            <div class="space-y-4 glass p-8 rounded-3xl border-white/10 hover:border-yellow-500/30 transition-all scroll-reveal">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-8 h-8 rounded bg-yellow-500/20 border border-yellow-500/30 flex items-center justify-center text-yellow-500 text-[10px] font-black uppercase">PY</div>
-                    <span class="text-gray-400 font-black uppercase text-[10px] tracking-widest">Python Requests</span>
-                </div>
-                <pre class="bg-black/50 p-6 rounded-2xl border border-white/5 text-[11px] text-gray-300 font-mono leading-relaxed overflow-x-auto selection:bg-yellow-500/30">
+    'X-License-Key' => 'YOUR_LICENSE_KEY',
+    'X-API-Secret' => 'YOUR_API_SECRET',
+    'X-Hardware-ID' => 'SERVER_HWID' // Optional
+])->post('https://api.gsmserver.enterprise/v1/validate');
+PHP,
+    'python' => <<<PYTHON
 import requests
 
 headers = {
-    'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-License-Key': 'YOUR_LICENSE_KEY',
+    'X-API-Secret': 'YOUR_API_SECRET',
+    'X-Hardware-ID': 'SERVER_HWID' # Optional
 }
 
-response = requests.get('https://api.gsmserver.com/v1/validate', headers=headers)
+response = requests.post('https://api.gsmserver.enterprise/v1/validate', headers=headers)
 print(response.json())
-                </pre>
-            </div>
+PYTHON,
+    'nodejs' => <<<JS
+const axios = require('axios');
 
-            <!-- Node Code -->
-            <div class="space-y-4 glass p-8 rounded-3xl border-white/10 hover:border-green-500/30 transition-all scroll-reveal">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-8 h-8 rounded bg-green-500/20 border border-green-500/30 flex items-center justify-center text-green-500 text-[10px] font-black uppercase">JS</div>
-                    <span class="text-gray-400 font-black uppercase text-[10px] tracking-widest">Node Fetch</span>
-                </div>
-                <pre class="bg-black/50 p-6 rounded-2xl border border-white/5 text-[11px] text-gray-300 font-mono leading-relaxed overflow-x-auto selection:bg-green-500/30">
-fetch('https://api.gsmserver.com/v1/validate', {
-  headers: {
-    'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
-  }
-})
-.then(res => res.json())
-.then(console.log);
-                </pre>
-            </div>
+const headers = {
+    'X-License-Key': 'YOUR_LICENSE_KEY',
+    'X-API-Secret': 'YOUR_API_SECRET',
+    'X-Hardware-ID': 'SERVER_HWID' // Optional
+};
+
+axios.post('https://api.gsmserver.enterprise/v1/validate', {}, { headers })
+    .then(response => console.log(response.data))
+    .catch(error => console.error(error));
+JS,
+];
+
+?>
+
+<div class="bg-gray-900/60 p-8 rounded-3xl border border-white/10 backdrop-blur-3xl glass shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)]">
+    <div class="flex items-center gap-4 mb-8">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#FF003C] to-orange-500 p-[1px]">
+            <div class="w-full h-full bg-[#050505] rounded-xl flex items-center justify-center font-bold text-xs">DOC</div>
+        </div>
+        <div>
+            <h2 class="text-2xl font-black text-white tracking-tighter">Developer Documentation</h2>
+            <p class="text-xs text-gray-400 uppercase tracking-widest">Integration Snippets & API Reference</p>
+        </div>
+    </div>
+
+    <div class="flex gap-2 mb-6 bg-black/40 p-1 rounded-xl border border-white/5">
+        @foreach($tabs as $key => $label)
+            <button wire:click="\$set('activeTab', '{{ $key }}')"
+                    class="flex-1 py-2 px-4 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all {{ \$activeTab === $key ? 'bg-[#FF003C] text-white shadow-[0_0_15px_rgba(255,0,60,0.3)]' : 'text-gray-500 hover:text-white' }}">
+                {{ $label }}
+            </button>
+        @endforeach
+    </div>
+
+    <div class="relative group">
+        <div class="absolute -inset-1 bg-gradient-to-r from-[#FF003C]/20 to-orange-500/20 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+        <pre class="relative bg-black/60 p-6 rounded-2xl border border-white/5 overflow-x-auto text-xs font-mono text-gray-300 leading-relaxed">
+            <code>{{ $snippets[$activeTab] }}</code>
+        </pre>
+    </div>
+
+    <div class="mt-8 grid grid-cols-2 gap-4">
+        <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+            <span class="block text-[8px] uppercase text-[#FF003C] font-black mb-1 tracking-widest">Base URL</span>
+            <code class="text-[10px] text-white">https://api.gsmserver.enterprise/v1</code>
+        </div>
+        <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+            <span class="block text-[8px] uppercase text-orange-500 font-black mb-1 tracking-widest">Format</span>
+            <code class="text-[10px] text-white">application/json</code>
         </div>
     </div>
 </div>

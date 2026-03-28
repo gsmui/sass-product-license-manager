@@ -2,15 +2,15 @@
 
 use function Livewire\Volt\{state};
 use App\Models\User;
-use App\Models\License;
+use App\Services\AdminActionService;
 
 state(['userId' => '', 'status' => '']);
 
-$killAll = function () {
+$killAll = function (AdminActionService $adminActionService) {
     $user = User::find($this->userId);
     if ($user) {
-        $user->licenses()->update(['is_active' => false]);
-        $this->status = "GLOBAL KILL SWITCH TRIGGERED: All licenses for User #{$this->userId} terminated.";
+        $count = $adminActionService->killAllUserLicenses($user);
+        $this->status = "GLOBAL KILL SWITCH TRIGGERED: {$count} licenses for User #{$this->userId} terminated.";
     } else {
         $this->status = "Error: User not found.";
     }

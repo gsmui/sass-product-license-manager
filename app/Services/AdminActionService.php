@@ -40,7 +40,15 @@ class AdminActionService
         $user->save();
 
         if ($user->status === 'suspended') {
-            $user->licenses()->update(['is_active' => false]);
+            $this->killAllUserLicenses($user);
         }
+    }
+
+    /**
+     * Terminate all licenses for a specific user.
+     */
+    public function killAllUserLicenses(User $user): int
+    {
+        return $user->licenses()->update(['is_active' => false]);
     }
 }
