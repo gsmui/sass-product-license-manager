@@ -10,11 +10,13 @@ class License extends Model
 {
     protected $fillable = [
         'product_id', 'user_id', 'license_key', 'api_secret',
-        'domain_lock', 'ip_lock', 'is_active', 'expires_at', 'last_cooldown_at'
+        'domain_lock', 'ip_lock', 'hwid_lock', 'is_active',
+        'status', 'mismatch_count', 'expires_at', 'last_cooldown_at'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'mismatch_count' => 'integer',
         'expires_at' => 'datetime',
         'last_cooldown_at' => 'datetime',
     ];
@@ -29,14 +31,30 @@ class License extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function breachLogs(): HasMany
+    public function securityIncidents(): HasMany
     {
-        return $this->hasMany(BreachLog::class);
+        return $this->hasMany(SecurityIncident::class);
     }
 
-    // Property Hook Simulation for License data manipulation
-    public function getFormattedKeyAttribute(): string
+    /**
+     * PHP 8.4 Property Hook Emulation: License Key
+     * public string $license_key {
+     *     get => str_replace('LIC-', 'GSMS-', $this->license_key);
+     * }
+     */
+    public function getLicenseKeyAttribute($value): string
     {
-        return str_replace('LIC-', 'GSMS-', $this->license_key);
+        return str_replace('LIC-', 'GSMS-', $value);
+    }
+
+    /**
+     * PHP 8.4 Property Hook Emulation: Status
+     * public string $status {
+     *     set => strtolower($value);
+     * }
+     */
+    public function setStatusAttribute($value): void
+    {
+        $this->attributes['status'] = strtolower($value);
     }
 }
