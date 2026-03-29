@@ -1,17 +1,17 @@
 <?php
 
 use function Livewire\Volt\{state, on};
-use App\Models\BreachLog;
+use App\Models\SecurityIncident;
 
-state(['logs' => fn () => BreachLog::with(['user', 'license'])->latest()->limit(50)->get()]);
+state(['logs' => fn () => SecurityIncident::with(['user', 'license'])->latest()->limit(50)->get()]);
 
 on(['breach-detected' => function () {
-    $this->logs = BreachLog::with(['user', 'license'])->latest()->limit(50)->get();
+    $this->logs = SecurityIncident::with(['user', 'license'])->latest()->limit(50)->get();
 }]);
 
 ?>
 
-<div class="bg-black text-green-500 font-mono p-4 rounded-lg border border-red-500 shadow-[0_0_15px_rgba(255,0,0,0.5)] h-96 overflow-y-auto">
+<div wire:poll.5s class="bg-black text-green-500 font-mono p-4 rounded-lg border border-red-500 shadow-[0_0_15px_rgba(255,0,0,0.5)] h-96 overflow-y-auto">
     <div class="mb-2 border-b border-red-900 pb-1 text-red-500 uppercase tracking-widest text-xs font-bold">
         Live Breach Monitor v2.6
     </div>

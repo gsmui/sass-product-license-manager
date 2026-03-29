@@ -62,9 +62,9 @@ class User extends Authenticatable
         return $this->hasMany(PayoutLog::class);
     }
 
-    public function breachLogs(): HasMany
+    public function securityIncidents(): HasMany
     {
-        return $this->hasMany(BreachLog::class);
+        return $this->hasMany(SecurityIncident::class);
     }
 
     public function transactions(): HasMany

@@ -62,7 +62,7 @@ class SentinelGuardTest extends TestCase
             ->assertJson(['success' => true]);
     }
 
-    public function test_it_blocks_and_suspends_on_domain_mismatch()
+    public function test_it_blocks_on_domain_mismatch()
     {
         $user = User::factory()->create();
         $product = Product::create(['name' => 'Test', 'price' => 10]);
@@ -82,10 +82,10 @@ class SentinelGuardTest extends TestCase
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
+            ->assertJson(['error' => 'Unauthorized: Security mismatch detected.']);
 
-        $this->assertFalse($license->fresh()->is_active);
-        $this->assertDatabaseHas('breach_logs', [
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
+        $this->assertDatabaseHas('security_incidents', [
             'license_id' => $license->id,
             'attempted_domain' => 'localhost',
         ]);

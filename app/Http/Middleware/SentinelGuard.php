@@ -16,16 +16,29 @@ class SentinelGuard
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Tier 1 & 2: License Key and API Secret (raw or Bearer)
         $licenseKey = $request->header('X-License-Key') ?: $request->input('license_key');
         $apiSecret = $request->header('X-API-Secret') ?: $request->input('api_secret');
-        $domain = $request->getHost();
-        $ip = $request->ip();
+
+        // Support Authorization: Bearer <API_SECRET>
+        if (!$apiSecret && $request->bearerToken()) {
+            $apiSecret = $request->bearerToken();
+        }
 
         if (!$licenseKey || !$apiSecret) {
             return response()->json(['error' => 'Unauthorized: Missing credentials'], 401);
         }
 
-        $license = License::where('license_key', $licenseKey)
+        // Support GSMS- prefix displayed in UI
+        $searchKey = str_replace('GSMS-', 'LIC-', $licenseKey);
+
+        // Tier 3 & 4: Domain and IP pinning
+        $domain = $request->getHost();
+        $ip = $request->ip();
+        $hwid = $request->header('X-Hardware-ID');
+
+        // Find active license
+        $license = License::where('license_key', $searchKey)
             ->where('api_secret', $apiSecret)
             ->where('is_active', true)
             ->first();
@@ -34,13 +47,24 @@ class SentinelGuard
             return response()->json(['error' => 'Unauthorized: Invalid or inactive license'], 401);
         }
 
-        // Quad-Lock Check
-        if (($license->domain_lock && $license->domain_lock !== $domain) ||
-            ($license->ip_lock && $license->ip_lock !== $ip)) {
+        // 4-Tier Validation (Domain, License, Secret, IP) + Optional HWID
+        $mismatches = [];
 
-            $this->fraudService->reportBreach($license, $ip, $domain, $request->headers->all());
+        if ($license->domain_lock && $license->domain_lock !== $domain) {
+            $mismatches['domain'] = $domain;
+        }
 
-            return response()->json(['error' => 'Unauthorized: Origin mismatch detected. License suspended.'], 401);
+        if ($license->ip_lock && $license->ip_lock !== $ip) {
+            $mismatches['ip'] = $ip;
+        }
+
+        if ($license->hwid_lock && $hwid && $license->hwid_lock !== $hwid) {
+            $mismatches['hwid'] = $hwid;
+        }
+
+        if (!empty($mismatches)) {
+            $this->fraudService->reportIncident($license, $ip, $domain, $request->headers->all(), $mismatches);
+            return response()->json(['error' => 'Unauthorized: Security mismatch detected.'], 401);
         }
 
         return $next($request);

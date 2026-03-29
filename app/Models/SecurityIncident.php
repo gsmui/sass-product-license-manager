@@ -5,8 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class BreachLog extends Model
+class SecurityIncident extends Model
 {
+    protected $table = 'security_incidents';
+
     protected $fillable = [
         'user_id', 'license_id', 'attempted_ip',
         'attempted_domain', 'geo_data', 'headers'

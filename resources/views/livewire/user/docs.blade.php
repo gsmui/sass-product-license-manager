@@ -24,6 +24,7 @@ state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
 Http::withHeaders([
     'X-License-Key' => '{{ $licenseKey }}',
     'X-API-Secret' => '{{ $apiSecret }}',
+    'X-Hardware-ID' => 'SERVER-SERIAL-123',
 ])->get('https://api.gsmserver.com/v1/validate');
                 </pre>
             </div>
@@ -39,7 +40,8 @@ import requests
 
 headers = {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': 'SERVER-SERIAL-123'
 }
 
 response = requests.get('https://api.gsmserver.com/v1/validate', headers=headers)
@@ -57,7 +59,8 @@ print(response.json())
 fetch('https://api.gsmserver.com/v1/validate', {
   headers: {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': 'SERVER-SERIAL-123'
   }
 })
 .then(res => res.json())

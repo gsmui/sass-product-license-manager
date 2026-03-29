@@ -1,3 +1,29 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        background-color: #050505;
+        color: white;
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+@layer components {
+    .glass {
+        background-color: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .neon-border {
+        border-color: #FF003C;
+        box-shadow: 0 0 15px rgba(255, 0, 60, 0.3);
+    }
+
+    .neon-text {
+        color: #FF003C;
+        filter: drop-shadow(0 0 8px rgba(255, 0, 60, 0.5));
+    }
+}

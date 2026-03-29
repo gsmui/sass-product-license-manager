@@ -7,6 +7,7 @@ use App\Models\License;
 use App\Models\PayoutLog;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\PayoutProcessed;
+use Illuminate\Support\Facades\DB;
 
 class AdminActionService
 {
@@ -18,7 +19,7 @@ class AdminActionService
 
         $amount = $seller->available_balance;
 
-        \DB::transaction(function () use ($seller, $amount) {
+        DB::transaction(function () use ($seller, $amount) {
             PayoutLog::create([
                 'user_id' => $seller->id,
                 'amount' => $amount,
@@ -40,7 +41,38 @@ class AdminActionService
         $user->save();
 
         if ($user->status === 'suspended') {
-            $user->licenses()->update(['is_active' => false]);
+            $user->licenses()->update(['is_active' => false, 'status' => 'suspended']);
         }
+    }
+
+    public function restoreLicense(int $licenseId): void
+    {
+        $license = License::findOrFail($licenseId);
+        $license->update([
+            'is_active' => true,
+            'status' => 'active',
+            'mismatch_count' => 0,
+        ]);
+    }
+
+    public function banUser(int $userId): void
+    {
+        $user = User::findOrFail($userId);
+        $user->update(['status' => 'suspended']);
+        $user->licenses()->update(['is_active' => false, 'status' => 'suspended']);
+    }
+
+    public function settleBalance(User $seller): void
+    {
+        DB::transaction(function () use ($seller) {
+            $amount = $seller->pending_balance;
+            if ($amount > 0) {
+                $seller->available_balance += $amount;
+                $seller->pending_balance = 0;
+                $seller->save();
+
+                $seller->transactions()->where('status', 'pending')->update(['status' => 'completed']);
+            }
+        });
     }
 }
