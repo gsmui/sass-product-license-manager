@@ -22,8 +22,8 @@ class FraudService
 
     public function reportBreach(License $license, string $ip, string $domain, array $headers = [])
     {
-        // Suspend license
-        $license->update(['is_active' => false]);
+        // 3-strike logic
+        $license->incrementMismatch();
 
         // Log breach
         $breach = BreachLog::create([
@@ -43,7 +43,19 @@ class FraudService
 
     protected function getGeoData(string $ip): array
     {
-        // Simple mock for geo data
+        try {
+            $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}");
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'city' => $data['city'] ?? 'Unknown',
+                    'country' => $data['country'] ?? 'Unknown',
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error("Geo-IP Lookup Failed: " . $e->getMessage());
+        }
+
         return [
             'city' => 'Unknown',
             'country' => 'Unknown',
@@ -55,18 +67,27 @@ class FraudService
         $chatId = env('TELEGRAM_ADMIN_CHAT_ID');
         if (!$chatId) return;
 
+        $geo = $breach->geo_data ?? ['city' => 'Unknown', 'country' => 'Unknown'];
+
         $message = "🚨 *BREACH DETECTED* 🚨\n\n";
-        $message .= "User ID: {$license->user_id}\n";
-        $message .= "License: {$license->license_key}\n";
-        $message .= "IP: {$breach->attempted_ip}\n";
-        $message .= "Domain: {$breach->attempted_domain}\n";
-        $message .= "Status: *LICENSE AUTO-TERMINATED*";
+        $message .= "👤 User ID: {$license->user_id}\n";
+        $message .= "🔑 License: {$license->license_key}\n";
+        $message .= "🌐 Domain: {$breach->attempted_domain}\n";
+        $message .= "📍 IP: {$breach->attempted_ip} ({$geo['city']}, {$geo['country']})\n";
+        $message .= "⚖️ Strike: {$license->mismatch_count}/3\n";
+        $message .= "📡 HWID: " . ($breach->headers['x-hardware-id'][0] ?? 'N/A') . "\n\n";
+
+        if (!$license->is_active) {
+            $message .= "⚠️ *STATUS: LICENSE AUTO-TERMINATED*";
+        } else {
+            $message .= "⚠️ *STATUS: WARNING ISSUED*";
+        }
 
         $inline_keyboard = [
             'inline_keyboard' => [
                 [
-                    ['text' => '✅ Forgive', 'callback_data' => 'restore_' . $license->id],
-                    ['text' => '❌ Ban User', 'callback_data' => 'ban_' . $license->user_id],
+                    ['text' => '✅ Forgive/Restore', 'callback_data' => 'restore_' . $license->id],
+                    ['text' => '❌ Permanent Ban', 'callback_data' => 'ban_' . $license->user_id],
                 ],
                 [
                     ['text' => '🔍 View Logs', 'url' => config('app.url') . '/admin/breach-logs'],

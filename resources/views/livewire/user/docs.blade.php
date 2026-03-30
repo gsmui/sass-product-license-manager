@@ -4,6 +4,14 @@ use function Livewire\Volt\{state};
 
 state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
 
+mount(function() {
+    $license = auth()->user()->licenses()->first();
+    if ($license) {
+        $this->licenseKey = $license->license_key;
+        $this->apiSecret = $license->api_secret;
+    }
+});
+
 ?>
 
 <div class="bg-[#050505] min-h-screen p-12 text-white relative">

@@ -28,6 +28,11 @@ $updateLock = function (LicenseService $licenseService) {
     }
 };
 
+$isCooldownActive = computed(function () {
+    $cooldownDays = 30;
+    return $this->license()->last_cooldown_at && $this->license()->last_cooldown_at->diffInDays(now()) < $cooldownDays;
+});
+
 ?>
 
 <div class="bg-gray-900/60 p-8 rounded-3xl border border-white/10 backdrop-blur-3xl glass shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)]">
@@ -55,8 +60,9 @@ $updateLock = function (LicenseService $licenseService) {
         </div>
 
         <button wire:click="updateLock"
+                @if($this->isCooldownActive) disabled @endif
                 class="w-full bg-[#FF003C] hover:bg-[#D00030] text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed shadow-[0_0_30px_rgba(255,0,0,0.2)]">
-            Update Origin Security
+            {{ $this->isCooldownActive ? 'Cooldown Active' : 'Update Origin Security' }}
         </button>
 
         @if($message) <div class="text-green-500 text-center text-xs font-bold uppercase tracking-wider animate-bounce">{{ $message }}</div> @endif
