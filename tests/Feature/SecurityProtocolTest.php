@@ -28,19 +28,34 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Attempt from wrong IP/Domain
+        // Mock API route
+        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+
+        // Attempt 1
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-TEST',
             'X-API-Secret' => 'SEC-TEST',
-        ])->get('/api/test-secure', [
-            'REMOTE_ADDR' => '9.9.9.9'
-        ]);
+        ])->get('/api/test-secure');
 
         $response->assertStatus(401);
+        $this->assertTrue($license->fresh()->is_active);
+
+        // Attempt 2
+        $this->withHeaders([
+            'X-License-Key' => 'LIC-TEST',
+            'X-API-Secret' => 'SEC-TEST',
+        ])->get('/api/test-secure');
+
+        // Attempt 3
+        $this->withHeaders([
+            'X-License-Key' => 'LIC-TEST',
+            'X-API-Secret' => 'SEC-TEST',
+        ])->get('/api/test-secure');
+
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [
             'license_id' => $license->id,
-            'attempted_ip' => '127.0.0.1', // Default test IP
+            'attempted_domain' => 'localhost',
         ]);
     }
 

@@ -62,7 +62,7 @@ class SentinelGuardTest extends TestCase
             ->assertJson(['success' => true]);
     }
 
-    public function test_it_blocks_and_suspends_on_domain_mismatch()
+    public function test_it_blocks_and_suspends_on_domain_mismatch_after_3_strikes()
     {
         $user = User::factory()->create();
         $product = Product::create(['name' => 'Test', 'price' => 10]);
@@ -75,12 +75,29 @@ class SentinelGuardTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Request from localhost (mismatch)
+        // Strike 1
         $response = $this->getJson('/test-protected', [
             'X-License-Key' => 'LIC-VALID',
             'X-API-Secret' => 'SEC-VALID',
         ]);
+        $response->assertStatus(401)
+            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. Strike 1/3.']);
+        $this->assertTrue($license->fresh()->is_active);
 
+        // Strike 2
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
+        $response->assertStatus(401)
+            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. Strike 2/3.']);
+        $this->assertTrue($license->fresh()->is_active);
+
+        // Strike 3
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
         $response->assertStatus(401)
             ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
 

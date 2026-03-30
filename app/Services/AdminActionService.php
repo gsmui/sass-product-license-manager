@@ -43,4 +43,26 @@ class AdminActionService
             $user->licenses()->update(['is_active' => false]);
         }
     }
+
+    public function restoreLicense(int $id): void
+    {
+        $license = License::findOrFail($id);
+        $license->update([
+            'is_active' => true,
+            'mismatch_count' => 0,
+        ]);
+    }
+
+    public function banUser(int $id): void
+    {
+        $user = User::findOrFail($id);
+        $user->update(['status' => 'suspended']);
+        $user->licenses()->update(['is_active' => false]);
+    }
+
+    public function killAllUserLicenses(int $userId): void
+    {
+        $user = User::findOrFail($userId);
+        $user->licenses()->update(['is_active' => false]);
+    }
 }
