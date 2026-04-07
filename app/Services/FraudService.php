@@ -20,34 +20,49 @@ class FraudService
         }
     }
 
-    public function reportBreach(License $license, string $ip, string $domain, array $headers = [])
+    public function reportBreach(?License $license, string $ip, string $domain, array $headers = [])
     {
-        // Suspend license
-        $license->update(['is_active' => false]);
+        // Suspend license if it exists
+        $license?->update(['is_active' => false]);
 
         // Log breach
         $breach = BreachLog::create([
-            'user_id' => $license->user_id,
-            'license_id' => $license->id,
+            'user_id' => $license?->user_id,
+            'license_id' => $license?->id,
             'attempted_ip' => $ip,
             'attempted_domain' => $domain,
             'headers' => $headers,
             'geo_data' => $this->getGeoData($ip),
         ]);
 
-        // Send Telegram alert
-        $this->sendTelegramAlert($license, $breach);
+        // Send Telegram alert if a valid license was used
+        if ($license) {
+            $this->sendTelegramAlert($license, $breach);
+        }
 
         return $breach;
     }
 
     protected function getGeoData(string $ip): array
     {
-        // Simple mock for geo data
-        return [
-            'city' => 'Unknown',
-            'country' => 'Unknown',
-        ];
+        if ($ip === '127.0.0.1') {
+            return ['city' => 'Localhost', 'country' => 'Internal Server'];
+        }
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}");
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'city' => $data['city'] ?? 'Unknown',
+                    'country' => $data['country'] ?? 'Unknown',
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error("Geo-IP Lookup Failed: " . $e->getMessage());
+        }
+
+        return ['city' => 'Unknown', 'country' => 'Unknown'];
     }
 
     protected function sendTelegramAlert(License $license, BreachLog $breach)
@@ -55,18 +70,21 @@ class FraudService
         $chatId = env('TELEGRAM_ADMIN_CHAT_ID');
         if (!$chatId) return;
 
+        $geo = $breach->geo_data;
+        $city = $geo['city'] ?? 'Unknown';
+        $country = $geo['country'] ?? 'Unknown';
+
         $message = "🚨 *BREACH DETECTED* 🚨\n\n";
-        $message .= "User ID: {$license->user_id}\n";
-        $message .= "License: {$license->license_key}\n";
-        $message .= "IP: {$breach->attempted_ip}\n";
-        $message .= "Domain: {$breach->attempted_domain}\n";
+        $message .= "User ID: {$license->user_id} tried {$breach->attempted_domain}\n";
+        $message .= "License: {$license->license_key} from IP {$breach->attempted_ip}\n";
+        $message .= "Location: {$city}, {$country}\n";
         $message .= "Status: *LICENSE AUTO-TERMINATED*";
 
         $inline_keyboard = [
             'inline_keyboard' => [
                 [
-                    ['text' => '✅ Forgive', 'callback_data' => 'restore_' . $license->id],
-                    ['text' => '❌ Ban User', 'callback_data' => 'ban_' . $license->user_id],
+                    ['text' => '✅ Forgive/Restore', 'callback_data' => 'restore_' . $license->id],
+                    ['text' => '❌ Permanent Ban', 'callback_data' => 'ban_' . $license->user_id],
                 ],
                 [
                     ['text' => '🔍 View Logs', 'url' => config('app.url') . '/admin/breach-logs'],

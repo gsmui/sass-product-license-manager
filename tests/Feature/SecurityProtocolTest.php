@@ -28,6 +28,9 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
+        // Mock API route
+        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+
         // Attempt from wrong IP/Domain
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-TEST',
@@ -40,7 +43,7 @@ class SecurityProtocolTest extends TestCase
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [
             'license_id' => $license->id,
-            'attempted_ip' => '127.0.0.1', // Default test IP
+            'attempted_ip' => '9.9.9.9',
         ]);
     }
 
