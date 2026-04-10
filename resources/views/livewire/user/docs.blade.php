@@ -2,7 +2,7 @@
 
 use function Livewire\Volt\{state};
 
-state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
+state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX', 'hwid' => 'HWID-XXXX']);
 
 ?>
 
@@ -24,6 +24,7 @@ state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
 Http::withHeaders([
     'X-License-Key' => '{{ $licenseKey }}',
     'X-API-Secret' => '{{ $apiSecret }}',
+    'X-Hardware-ID' => '{{ $hwid }}',
 ])->get('https://api.gsmserver.com/v1/validate');
                 </pre>
             </div>
@@ -39,7 +40,8 @@ import requests
 
 headers = {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': '{{ $hwid }}'
 }
 
 response = requests.get('https://api.gsmserver.com/v1/validate', headers=headers)
@@ -57,7 +59,8 @@ print(response.json())
 fetch('https://api.gsmserver.com/v1/validate', {
   headers: {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': '{{ $hwid }}'
   }
 })
 .then(res => res.json())

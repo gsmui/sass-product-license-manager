@@ -2,19 +2,23 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class License extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'product_id', 'user_id', 'license_key', 'api_secret',
-        'domain_lock', 'ip_lock', 'is_active', 'expires_at', 'last_cooldown_at'
+        'domain_lock', 'ip_lock', 'hwid_lock', 'is_active', 'mismatch_count', 'expires_at', 'last_cooldown_at'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'mismatch_count' => 'integer',
         'expires_at' => 'datetime',
         'last_cooldown_at' => 'datetime',
     ];
@@ -34,9 +38,21 @@ class License extends Model
         return $this->hasMany(BreachLog::class);
     }
 
-    // Property Hook Simulation for License data manipulation
+    /**
+     * PHP 8.4 Property Hook Emulation for License Key
+     *
+     * Handles the 'LIC-' to 'GSMS-' prefix conversion for simulated parity.
+     */
     public function getFormattedKeyAttribute(): string
     {
         return str_replace('LIC-', 'GSMS-', $this->license_key);
+    }
+
+    /**
+     * PHP 8.4 Property Hook Emulation for License status manipulation
+     */
+    public function getIsSecuredAttribute(): bool
+    {
+        return $this->is_active && $this->mismatch_count === 0;
     }
 }

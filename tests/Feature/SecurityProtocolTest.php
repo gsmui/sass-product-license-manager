@@ -21,26 +21,30 @@ class SecurityProtocolTest extends TestCase
         $license = License::create([
             'user_id' => $user->id,
             'product_id' => $product->id,
-            'license_key' => 'LIC-TEST',
+            'license_key' => 'GSMS-TEST', // Fixed to GSMS-
             'api_secret' => 'SEC-TEST',
             'domain_lock' => 'secure.gsmserver.com',
             'ip_lock' => '1.2.3.4',
             'is_active' => true,
         ]);
 
+        // Mock API route
+        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+
         // Attempt from wrong IP/Domain
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-TEST',
             'X-API-Secret' => 'SEC-TEST',
-        ])->get('/api/test-secure', [
-            'REMOTE_ADDR' => '9.9.9.9'
-        ]);
+        ])->get('/api/test-secure');
 
         $response->assertStatus(401);
-        $this->assertFalse($license->fresh()->is_active);
+        // It shouldn't be inactive yet because of 3-strike logic
+        $this->assertTrue($license->fresh()->is_active);
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
+
         $this->assertDatabaseHas('breach_logs', [
             'license_id' => $license->id,
-            'attempted_ip' => '127.0.0.1', // Default test IP
+            'attempted_ip' => '127.0.0.1',
         ]);
     }
 
@@ -51,7 +55,7 @@ class SecurityProtocolTest extends TestCase
         $license = License::create([
             'user_id' => $user->id,
             'product_id' => $product->id,
-            'license_key' => 'LIC-MATCH',
+            'license_key' => 'GSMS-MATCH', // Fixed to GSMS-
             'api_secret' => 'SEC-MATCH',
             'domain_lock' => 'localhost',
             'ip_lock' => '127.0.0.1',
