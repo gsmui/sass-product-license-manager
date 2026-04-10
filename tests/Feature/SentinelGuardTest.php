@@ -48,13 +48,13 @@ class SentinelGuardTest extends TestCase
         $license = License::create([
             'user_id' => $user->id,
             'product_id' => $product->id,
-            'license_key' => 'LIC-VALID',
+            'license_key' => 'GSMS-VALID', // Use GSMS- prefix as stored in DB
             'api_secret' => 'SEC-VALID',
             'is_active' => true,
         ]);
 
         $response = $this->getJson('/test-protected', [
-            'X-License-Key' => 'LIC-VALID',
+            'X-License-Key' => 'LIC-VALID', // Sent with LIC- prefix
             'X-API-Secret' => 'SEC-VALID',
         ]);
 
@@ -62,32 +62,56 @@ class SentinelGuardTest extends TestCase
             ->assertJson(['success' => true]);
     }
 
-    public function test_it_blocks_and_suspends_on_domain_mismatch()
+    public function test_it_increments_strikes_on_domain_mismatch()
     {
         $user = User::factory()->create();
         $product = Product::create(['name' => 'Test', 'price' => 10]);
         $license = License::create([
             'user_id' => $user->id,
             'product_id' => $product->id,
-            'license_key' => 'LIC-VALID',
+            'license_key' => 'GSMS-VALID',
             'api_secret' => 'SEC-VALID',
             'domain_lock' => 'authorized.com',
             'is_active' => true,
+            'mismatch_count' => 0,
         ]);
 
-        // Request from localhost (mismatch)
+        // Request 1
         $response = $this->getJson('/test-protected', [
             'X-License-Key' => 'LIC-VALID',
             'X-API-Secret' => 'SEC-VALID',
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
+            ->assertJson([
+                'error' => 'Unauthorized: Origin/Hardware mismatch detected.',
+                'strike_count' => 1,
+                'status' => 'warning'
+            ]);
+
+        $this->assertTrue($license->fresh()->is_active);
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
+
+        // Request 2
+        $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
+
+        // Request 3 - Should terminate
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'error' => 'Unauthorized: Origin/Hardware mismatch detected.',
+                'strike_count' => 3,
+                'status' => 'suspended'
+            ]);
 
         $this->assertFalse($license->fresh()->is_active);
-        $this->assertDatabaseHas('breach_logs', [
-            'license_id' => $license->id,
-            'attempted_domain' => 'localhost',
-        ]);
+        $this->assertEquals(3, $license->fresh()->mismatch_count);
     }
 }

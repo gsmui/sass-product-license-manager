@@ -4,13 +4,14 @@ use function Livewire\Volt\{state, mount, computed};
 use App\Models\License;
 use App\Services\LicenseService;
 
-state(['licenseId' => '', 'domain' => '', 'ip' => '', 'message' => '', 'error' => '']);
+state(['licenseId' => '', 'domain' => '', 'ip' => '', 'hwid' => '', 'message' => '', 'error' => '']);
 
 mount(function ($licenseId) {
     $license = License::findOrFail($licenseId);
     $this->licenseId = $licenseId;
     $this->domain = $license->domain_lock;
     $this->ip = $license->ip_lock;
+    $this->hwid = $license->hwid_lock;
 });
 
 $license = computed(fn () => License::find($this->licenseId));
@@ -19,7 +20,7 @@ $updateLock = function (LicenseService $licenseService) {
     $this->message = '';
     $this->error = '';
 
-    $result = $licenseService->updateLock($this->license(), $this->domain, $this->ip);
+    $result = $licenseService->updateLock($this->license(), $this->domain, $this->ip, $this->hwid);
 
     if ($result['success']) {
         $this->message = "Origin updated successfully. Cooldown started.";
@@ -36,7 +37,7 @@ $updateLock = function (LicenseService $licenseService) {
             <div class="w-full h-full bg-[#050505] rounded-xl flex items-center justify-center font-bold text-xs">LIC</div>
         </div>
         <div>
-            <h2 class="text-2xl font-black text-white tracking-tighter">{{ $this->license->license_key }}</h2>
+            <h2 class="text-2xl font-black text-white tracking-tighter">{{ $this->license->formatted_key }}</h2>
             <p class="text-xs text-gray-400 uppercase tracking-widest">{{ $this->license->product->name }}</p>
         </div>
     </div>
@@ -54,8 +55,14 @@ $updateLock = function (LicenseService $licenseService) {
                    class="w-full bg-black/40 border border-white/5 p-4 rounded-xl text-white focus:outline-none focus:border-[#FF003C]/50 transition-all placeholder:text-gray-800">
         </div>
 
+        <div class="group">
+            <label class="block text-[10px] uppercase text-gray-500 font-black mb-1 tracking-widest group-focus-within:text-[#FF003C] transition-colors">Hardware ID</label>
+            <input type="text" wire:model="hwid" placeholder="UUID-XXXX-XXXX"
+                   class="w-full bg-black/40 border border-white/5 p-4 rounded-xl text-white focus:outline-none focus:border-[#FF003C]/50 transition-all placeholder:text-gray-800">
+        </div>
+
         <button wire:click="updateLock"
-                class="w-full bg-[#FF003C] hover:bg-[#D00030] text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed shadow-[0_0_30px_rgba(255,0,0,0.2)]">
+                class="w-full bg-[#FF003C] hover:bg-[#D00030] text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed shadow-[0_0_30px_rgba(255,0,60,0.2)]">
             Update Origin Security
         </button>
 
