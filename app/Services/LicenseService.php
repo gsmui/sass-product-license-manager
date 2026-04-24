@@ -16,20 +16,22 @@ class LicenseService
         ];
     }
 
-    public function updateLock(License $license, string $domain, string $ip): array
+    public function updateLock(License $license, string $domain, string $ip, ?string $hwid = null): array
     {
         $cooldownDays = 30;
 
         if ($license->last_cooldown_at && $license->last_cooldown_at->diffInDays(now()) < $cooldownDays) {
+            $remaining = $cooldownDays - $license->last_cooldown_at->diffInDays(now());
             return [
                 'success' => false,
-                'error' => "Cooldown active. You can update your locks again in " . ($cooldownDays - $license->last_cooldown_at->diffInDays(now())) . " days."
+                'error' => "Cooldown active. You can update your locks again in {$remaining} days."
             ];
         }
 
         $license->update([
             'domain_lock' => $domain,
             'ip_lock' => $ip,
+            'hwid_lock' => $hwid,
             'last_cooldown_at' => now(),
         ]);
 

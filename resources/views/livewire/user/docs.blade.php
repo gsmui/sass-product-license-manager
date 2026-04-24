@@ -1,8 +1,17 @@
 <?php
 
-use function Livewire\Volt\{state};
+use function Livewire\Volt\{state, mount};
+use App\Models\License;
 
 state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
+
+mount(function () {
+    $license = License::where('user_id', auth()->id())->first();
+    if ($license) {
+        $this->licenseKey = $license->license_key;
+        $this->apiSecret = $license->api_secret;
+    }
+});
 
 ?>
 
@@ -24,6 +33,7 @@ state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
 Http::withHeaders([
     'X-License-Key' => '{{ $licenseKey }}',
     'X-API-Secret' => '{{ $apiSecret }}',
+    'X-Hardware-ID' => 'SERVER_MAC_OR_SERIAL'
 ])->get('https://api.gsmserver.com/v1/validate');
                 </pre>
             </div>
@@ -39,7 +49,8 @@ import requests
 
 headers = {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': 'SERVER_MAC_OR_SERIAL'
 }
 
 response = requests.get('https://api.gsmserver.com/v1/validate', headers=headers)
@@ -57,7 +68,8 @@ print(response.json())
 fetch('https://api.gsmserver.com/v1/validate', {
   headers: {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': 'SERVER_MAC_OR_SERIAL'
   }
 })
 .then(res => res.json())

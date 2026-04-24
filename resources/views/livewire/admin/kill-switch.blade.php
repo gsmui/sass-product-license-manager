@@ -10,7 +10,8 @@ $killAll = function () {
     $user = User::find($this->userId);
     if ($user) {
         $user->licenses()->update(['is_active' => false]);
-        $this->status = "GLOBAL KILL SWITCH TRIGGERED: All licenses for User #{$this->userId} terminated.";
+        $user->update(['status' => 'suspended']);
+        $this->status = "GLOBAL KILL SWITCH TRIGGERED: All licenses for User #{$this->userId} terminated and user suspended.";
     } else {
         $this->status = "Error: User not found.";
     }
@@ -23,7 +24,7 @@ $killAll = function () {
         <span class="mr-2">⚠️</span> MASTER KILL SWITCH
     </h3>
     <div class="flex flex-col gap-4">
-        <input type="text" wire:model="userId" placeholder="Enter User ID to Nuker"
+        <input type="text" wire:model="userId" placeholder="Enter User ID to Nuke"
                class="bg-black/50 border border-red-900 text-red-500 p-2 rounded focus:outline-none focus:ring-1 focus:ring-red-500">
 
         <button wire:click="killAll"
