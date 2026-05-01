@@ -94,4 +94,48 @@ state([
             </div>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        document.addEventListener('livewire:navigated', () => {
+            const chartEl = document.querySelector('#integrityChart');
+            if (!chartEl) return;
+
+            const active = parseInt(chartEl.dataset.active);
+            const suspended = parseInt(chartEl.dataset.suspended);
+
+            const options = {
+                series: [active, suspended],
+                chart: {
+                    type: 'donut',
+                    height: 300,
+                    foreColor: '#555'
+                },
+                labels: ['Active', 'Suspended'],
+                colors: ['#FF003C', '#f97316'],
+                stroke: {
+                    show: false
+                },
+                legend: {
+                    position: 'bottom',
+                    fontSize: '10px',
+                    fontWeight: 900,
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '85%',
+                            background: 'transparent',
+                        }
+                    }
+                },
+                dataLabels: {
+                    enabled: false
+                }
+            };
+
+            const chart = new ApexCharts(chartEl, options);
+            chart.render();
+        });
+    </script>
 </div>
