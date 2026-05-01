@@ -13,3 +13,7 @@ Route::view('profile', 'profile')
     ->name('profile');
 
 require __DIR__.'/auth.php';
+
+use App\Http\Controllers\WebhookController;
+
+Route::post('/webhooks/stripe', [WebhookController::class, 'handleStripe']);

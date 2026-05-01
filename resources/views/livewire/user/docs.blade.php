@@ -1,8 +1,17 @@
 <?php
 
-use function Livewire\Volt\{state};
+use function Livewire\Volt\{state, mount};
+use App\Models\License;
 
 state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
+
+mount(function () {
+    $license = License::where('user_id', auth()->id())->first();
+    if ($license) {
+        $this->licenseKey = $license->getRawLicenseKeyAttribute();
+        $this->apiSecret = $license->getRawApiSecretAttribute();
+    }
+});
 
 ?>
 
