@@ -38,7 +38,7 @@ class SentinelGuardTest extends TestCase
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Invalid or inactive license']);
+            ->assertJson(['error' => 'Unauthorized: Invalid credentials']);
     }
 
     public function test_it_allows_request_with_valid_credentials()
@@ -75,14 +75,26 @@ class SentinelGuardTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Request from localhost (mismatch)
+        // Strike 1
         $response = $this->getJson('/test-protected', [
             'X-License-Key' => 'LIC-VALID',
             'X-API-Secret' => 'SEC-VALID',
         ]);
+        $response->assertStatus(401)->assertJsonFragment(['error' => 'Unauthorized: Origin mismatch detected. Warning: 2 strikes remaining.']);
 
-        $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
+        // Strike 2
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
+        $response->assertStatus(401)->assertJsonFragment(['error' => 'Unauthorized: Origin mismatch detected. Warning: 1 strikes remaining.']);
+
+        // Strike 3 - Terminal
+        $response = $this->getJson('/test-protected', [
+            'X-License-Key' => 'LIC-VALID',
+            'X-API-Secret' => 'SEC-VALID',
+        ]);
+        $response->assertStatus(401)->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License AUTO-TERMINATED.']);
 
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [

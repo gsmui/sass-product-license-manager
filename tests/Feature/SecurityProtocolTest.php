@@ -14,6 +14,13 @@ class SecurityProtocolTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Mock API route
+        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+    }
+
     public function test_quad_lock_middleware_denies_access_on_mismatch()
     {
         $user = User::factory()->create();
@@ -28,15 +35,28 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Attempt from wrong IP/Domain
+        // Attempt from wrong Domain ( Strike 1 )
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-TEST',
             'X-API-Secret' => 'SEC-TEST',
-        ])->get('/api/test-secure', [
-            'REMOTE_ADDR' => '9.9.9.9'
-        ]);
+        ])->get('/api/test-secure');
 
         $response->assertStatus(401);
+        $this->assertTrue($license->fresh()->is_active);
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
+
+        // Strike 2
+        $this->withHeaders([
+            'X-License-Key' => 'LIC-TEST',
+            'X-API-Secret' => 'SEC-TEST',
+        ])->get('/api/test-secure');
+
+        // Strike 3 - Terminal
+        $this->withHeaders([
+            'X-License-Key' => 'LIC-TEST',
+            'X-API-Secret' => 'SEC-TEST',
+        ])->get('/api/test-secure');
+
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [
             'license_id' => $license->id,
@@ -57,9 +77,6 @@ class SecurityProtocolTest extends TestCase
             'ip_lock' => '127.0.0.1',
             'is_active' => true,
         ]);
-
-        // Mock API route
-        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
 
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-MATCH',

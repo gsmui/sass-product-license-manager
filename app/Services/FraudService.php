@@ -7,23 +7,32 @@ use App\Models\BreachLog;
 use Longman\TelegramBot\Request;
 use Longman\TelegramBot\Telegram;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class FraudService
 {
     public function __construct()
     {
-        $botToken = env('TELEGRAM_BOT_TOKEN');
-        $botUsername = env('TELEGRAM_BOT_USERNAME');
+        $botToken = config('services.telegram.bot_token');
+        $botUsername = config('services.telegram.bot_username');
 
         if ($botToken && $botUsername) {
-            new Telegram($botToken, $botUsername);
+            try {
+                new Telegram($botToken, $botUsername);
+            } catch (\Exception $e) {
+                Log::error("Telegram Init Failed: " . $e->getMessage());
+            }
         }
     }
 
     public function reportBreach(License $license, string $ip, string $domain, array $headers = [])
     {
-        // Suspend license
-        $license->update(['is_active' => false]);
+        // 3-strike logic
+        $license->increment('mismatch_count');
+
+        if ($license->mismatch_count >= 3) {
+            $license->update(['is_active' => false]);
+        }
 
         // Log breach
         $breach = BreachLog::create([
@@ -41,9 +50,33 @@ class FraudService
         return $breach;
     }
 
+    public function logAnonymousBreach(string $ip, string $domain, array $headers = [], ?string $licenseKey = null)
+    {
+        return BreachLog::create([
+            'attempted_ip' => $ip,
+            'attempted_domain' => $domain,
+            'headers' => $headers,
+            'geo_data' => $this->getGeoData($ip),
+            'metadata' => $licenseKey ? ['attempted_license_key' => $licenseKey] : null,
+        ]);
+    }
+
     protected function getGeoData(string $ip): array
     {
-        // Simple mock for geo data
+        try {
+            $response = Http::timeout(3)->get("http://ip-api.com/json/{$ip}");
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'city' => $data['city'] ?? 'Unknown',
+                    'country' => $data['country'] ?? 'Unknown',
+                    'isp' => $data['isp'] ?? 'Unknown',
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error("GeoIP Lookup Failed: " . $e->getMessage());
+        }
+
         return [
             'city' => 'Unknown',
             'country' => 'Unknown',
@@ -52,21 +85,25 @@ class FraudService
 
     protected function sendTelegramAlert(License $license, BreachLog $breach)
     {
-        $chatId = env('TELEGRAM_ADMIN_CHAT_ID');
+        $chatId = config('services.telegram.admin_chat_id');
         if (!$chatId) return;
 
-        $message = "🚨 *BREACH DETECTED* 🚨\n\n";
-        $message .= "User ID: {$license->user_id}\n";
-        $message .= "License: {$license->license_key}\n";
-        $message .= "IP: {$breach->attempted_ip}\n";
-        $message .= "Domain: {$breach->attempted_domain}\n";
-        $message .= "Status: *LICENSE AUTO-TERMINATED*";
+        $status = $license->is_active ? "⚠️ WARNING ({$license->mismatch_count}/3 Strikes)" : "🚨 LICENSE AUTO-TERMINATED";
+        $geo = ($breach->geo_data['city'] ?? 'Unknown') . ", " . ($breach->geo_data['country'] ?? 'Unknown');
+
+        $message = "🚨 *INTEGRITY BREACH* 🚨\n\n";
+        $message .= "*Status:* {$status}\n";
+        $message .= "*User ID:* {$license->user_id}\n";
+        $message .= "*License ID:* {$license->id}\n";
+        $message .= "*IP:* `{$breach->attempted_ip}`\n";
+        $message .= "*Geo:* {$geo}\n";
+        $message .= "*Domain:* `{$breach->attempted_domain}`\n";
 
         $inline_keyboard = [
             'inline_keyboard' => [
                 [
-                    ['text' => '✅ Forgive', 'callback_data' => 'restore_' . $license->id],
-                    ['text' => '❌ Ban User', 'callback_data' => 'ban_' . $license->user_id],
+                    ['text' => '✅ Forgive/Restore', 'callback_data' => 'restore_license_' . $license->id],
+                    ['text' => '❌ Permanent Ban', 'callback_data' => 'ban_user_' . $license->user_id],
                 ],
                 [
                     ['text' => '🔍 View Logs', 'url' => config('app.url') . '/admin/breach-logs'],
