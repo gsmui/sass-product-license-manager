@@ -2,7 +2,7 @@
 
 use function Livewire\Volt\{state};
 
-state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
+state(['licenseKey' => 'LIC-XXXX-XXXX-XXXX', 'apiSecret' => 'SEC-XXXX-XXXX-XXXX']);
 
 ?>
 
@@ -24,6 +24,8 @@ state(['licenseKey' => 'LIC-XXXX', 'apiSecret' => 'SEC-XXXX']);
 Http::withHeaders([
     'X-License-Key' => '{{ $licenseKey }}',
     'X-API-Secret' => '{{ $apiSecret }}',
+    'X-Hardware-ID' => 'HWID-001-ALPHA',
+    'Authorization' => 'Bearer {{ $apiSecret }}',
 ])->get('https://api.gsmserver.com/v1/validate');
                 </pre>
             </div>
@@ -39,7 +41,9 @@ import requests
 
 headers = {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': 'HWID-001-ALPHA',
+    'Authorization': 'Bearer {{ $apiSecret }}'
 }
 
 response = requests.get('https://api.gsmserver.com/v1/validate', headers=headers)
@@ -57,7 +61,9 @@ print(response.json())
 fetch('https://api.gsmserver.com/v1/validate', {
   headers: {
     'X-License-Key': '{{ $licenseKey }}',
-    'X-API-Secret': '{{ $apiSecret }}'
+    'X-API-Secret': '{{ $apiSecret }}',
+    'X-Hardware-ID': 'HWID-001-ALPHA',
+    'Authorization': 'Bearer {{ $apiSecret }}'
   }
 })
 .then(res => res.json())

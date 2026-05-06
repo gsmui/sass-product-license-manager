@@ -1,7 +1,7 @@
 <x-app-layout>
-    <div class="flex items-center justify-center min-h-screen">
-        <div class="w-full max-w-2xl">
-            @livewire('user.license-manager', ['licenseId' => $id])
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <livewire:user.license-manager :licenseId="$id" />
         </div>
     </div>
 </x-app-layout>

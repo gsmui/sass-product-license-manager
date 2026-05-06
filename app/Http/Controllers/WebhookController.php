@@ -11,6 +11,7 @@ use App\Mail\LicenseGenerated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class WebhookController extends Controller
 {
@@ -18,7 +19,7 @@ class WebhookController extends Controller
     {
         $data = $request->all();
 
-        if ($data['type'] === 'checkout.session.completed') {
+        if (isset($data['type']) && $data['type'] === 'checkout.session.completed') {
             $email = $data['data']['object']['customer_details']['email'];
             $productId = $data['data']['object']['metadata']['product_id'] ?? null;
             $sellerId = $data['data']['object']['metadata']['seller_id'] ?? null;
@@ -52,11 +53,29 @@ class WebhookController extends Controller
                         ]);
                     }
 
-                    Mail::to($user->email)->send(new LicenseGenerated($keys['license_key'], $keys['api_secret']));
+                    try {
+                        Mail::to($user->email)->send(new LicenseGenerated($keys['license_key'], $keys['api_secret']));
+                    } catch (\Exception $e) {
+                        Log::error("Failed to send license email: " . $e->getMessage());
+                    }
                 });
             }
         }
 
         return response()->json(['status' => 'success']);
+    }
+
+    public function handleTelegram(Request $request)
+    {
+        $secretToken = $request->header('X-Telegram-Bot-Api-Secret-Token');
+
+        if ($secretToken !== config('services.telegram.webhook_token')) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $update = $request->all();
+        Log::info("Telegram Webhook received", $update);
+
+        return response()->json(['status' => 'ok']);
     }
 }
