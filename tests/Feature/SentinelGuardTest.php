@@ -33,8 +33,8 @@ class SentinelGuardTest extends TestCase
     public function test_it_blocks_request_with_invalid_credentials()
     {
         $response = $this->getJson('/test-protected', [
-            'X-License-Key' => 'INVALID',
-            'X-API-Secret' => 'INVALID',
+            'X-License-Key' => 'GSMS-INVALID',
+            'X-API-Secret' => 'SEC-INVALID',
         ]);
 
         $response->assertStatus(401)
@@ -54,7 +54,7 @@ class SentinelGuardTest extends TestCase
         ]);
 
         $response = $this->getJson('/test-protected', [
-            'X-License-Key' => 'LIC-VALID',
+            'X-License-Key' => 'GSMS-VALID',
             'X-API-Secret' => 'SEC-VALID',
         ]);
 
@@ -62,7 +62,7 @@ class SentinelGuardTest extends TestCase
             ->assertJson(['success' => true]);
     }
 
-    public function test_it_blocks_and_suspends_on_domain_mismatch()
+    public function test_it_blocks_and_suspends_on_domain_mismatch_after_3_strikes()
     {
         $user = User::factory()->create();
         $product = Product::create(['name' => 'Test', 'price' => 10]);
@@ -73,16 +73,17 @@ class SentinelGuardTest extends TestCase
             'api_secret' => 'SEC-VALID',
             'domain_lock' => 'authorized.com',
             'is_active' => true,
+            'mismatch_count' => 2
         ]);
 
-        // Request from localhost (mismatch)
+        // Request from localhost (mismatch) - strike 3
         $response = $this->getJson('/test-protected', [
-            'X-License-Key' => 'LIC-VALID',
+            'X-License-Key' => 'GSMS-VALID',
             'X-API-Secret' => 'SEC-VALID',
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
+            ->assertJson(['error' => 'Unauthorized: 3-strike mismatch detected. License suspended.']);
 
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [

@@ -5,14 +5,19 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Product;
 use App\Models\License;
-use App\Models\BreachLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Route;
 
 class SecurityProtocolTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+    }
 
     public function test_quad_lock_middleware_denies_access_on_mismatch()
     {
@@ -28,20 +33,15 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Attempt from wrong IP/Domain
+        // Attempt from wrong IP/Domain - strike 1
+        // Default host in tests is localhost
         $response = $this->withHeaders([
-            'X-License-Key' => 'LIC-TEST',
+            'X-License-Key' => 'GSMS-TEST',
             'X-API-Secret' => 'SEC-TEST',
-        ])->get('/api/test-secure', [
-            'REMOTE_ADDR' => '9.9.9.9'
-        ]);
+        ])->get('/api/test-secure');
 
         $response->assertStatus(401);
-        $this->assertFalse($license->fresh()->is_active);
-        $this->assertDatabaseHas('breach_logs', [
-            'license_id' => $license->id,
-            'attempted_ip' => '127.0.0.1', // Default test IP
-        ]);
+        $this->assertEquals(1, $license->fresh()->mismatch_count);
     }
 
     public function test_quad_lock_middleware_allows_access_on_match()
@@ -58,11 +58,8 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Mock API route
-        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
-
         $response = $this->withHeaders([
-            'X-License-Key' => 'LIC-MATCH',
+            'X-License-Key' => 'GSMS-MATCH',
             'X-API-Secret' => 'SEC-MATCH',
         ])->get('/api/test-secure');
 
