@@ -27,7 +27,7 @@ class SentinelGuardTest extends TestCase
         $response = $this->getJson('/test-protected');
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Missing credentials']);
+            ->assertJson(['error' => 'Unauthorized: Missing mandatory security headers']);
     }
 
     public function test_it_blocks_request_with_invalid_credentials()
@@ -38,7 +38,7 @@ class SentinelGuardTest extends TestCase
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Invalid or inactive license']);
+            ->assertJson(['error' => 'Unauthorized: Invalid or terminated license']);
     }
 
     public function test_it_allows_request_with_valid_credentials()
@@ -82,7 +82,7 @@ class SentinelGuardTest extends TestCase
         ]);
 
         $response->assertStatus(401)
-            ->assertJson(['error' => 'Unauthorized: Origin mismatch detected. License suspended.']);
+            ->assertJson(['error' => 'SECURITY BREACH: Origin/IP mismatch. License has been AUTO-TERMINATED.']);
 
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [
