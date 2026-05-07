@@ -12,8 +12,8 @@ class FraudService
 {
     public function __construct()
     {
-        $botToken = env('TELEGRAM_BOT_TOKEN');
-        $botUsername = env('TELEGRAM_BOT_USERNAME');
+        $botToken = config('services.telegram.bot_token');
+        $botUsername = config('services.telegram.bot_username');
 
         if ($botToken && $botUsername) {
             new Telegram($botToken, $botUsername);
@@ -43,7 +43,20 @@ class FraudService
 
     protected function getGeoData(string $ip): array
     {
-        // Simple mock for geo data
+        try {
+            $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}");
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'city' => $data['city'] ?? 'Unknown',
+                    'country' => $data['country'] ?? 'Unknown',
+                    'isp' => $data['isp'] ?? 'Unknown',
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error("Geo-IP Fetch Failed: " . $e->getMessage());
+        }
+
         return [
             'city' => 'Unknown',
             'country' => 'Unknown',
@@ -52,24 +65,32 @@ class FraudService
 
     protected function sendTelegramAlert(License $license, BreachLog $breach)
     {
-        $chatId = env('TELEGRAM_ADMIN_CHAT_ID');
+        $chatId = config('services.telegram.admin_chat_id');
         if (!$chatId) return;
 
-        $message = "🚨 *BREACH DETECTED* 🚨\n\n";
-        $message .= "User ID: {$license->user_id}\n";
-        $message .= "License: {$license->license_key}\n";
-        $message .= "IP: {$breach->attempted_ip}\n";
-        $message .= "Domain: {$breach->attempted_domain}\n";
-        $message .= "Status: *LICENSE AUTO-TERMINATED*";
+        $geo = $breach->geo_data;
+        $location = "{$geo['city']}, {$geo['country']}";
+
+        $message = "🚨 *HIGH-PRIORITY BREACH ALERT* 🚨\n\n";
+        $message .= "*ATTACKER DATA:*\n";
+        $message .= "• IP: `{$breach->attempted_ip}`\n";
+        $message .= "• Location: `{$location}`\n";
+        $message .= "• ISP: `" . ($geo['isp'] ?? 'N/A') . "`\n\n";
+        $message .= "*TARGET ASSETS:*\n";
+        $message .= "• User ID: `{$license->user_id}`\n";
+        $message .= "• License ID: `{$license->id}`\n";
+        $message .= "• License Key: `{$license->license_key}`\n";
+        $message .= "• Attempted Domain: `{$breach->attempted_domain}`\n\n";
+        $message .= "🛑 *STATUS: LICENSE AUTO-TERMINATED*";
 
         $inline_keyboard = [
             'inline_keyboard' => [
                 [
-                    ['text' => '✅ Forgive', 'callback_data' => 'restore_' . $license->id],
-                    ['text' => '❌ Ban User', 'callback_data' => 'ban_' . $license->user_id],
+                    ['text' => '✅ Forgive / Restore', 'callback_data' => 'restore_' . $license->id],
+                    ['text' => '❌ Permanent Ban', 'callback_data' => 'ban_' . $license->user_id],
                 ],
                 [
-                    ['text' => '🔍 View Logs', 'url' => config('app.url') . '/admin/breach-logs'],
+                    ['text' => '🔍 View Full Logs', 'url' => config('app.url') . '/admin/breach-logs'],
                 ]
             ]
         ];

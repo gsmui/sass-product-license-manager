@@ -94,4 +94,34 @@ state([
             </div>
         </div>
     </div>
+
+    @script
+    <script>
+        const active = $wire.activeCount;
+        const suspended = $wire.terminatedCount;
+
+        const options = {
+            series: [active, suspended],
+            chart: {
+                type: 'donut',
+                height: 300,
+            },
+            labels: ['Active', 'Suspended'],
+            colors: ['#FF003C', '#f97316'],
+            stroke: { show: false },
+            legend: { show: false },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '85%',
+                        background: 'transparent',
+                    }
+                }
+            }
+        };
+
+        const chart = new ApexCharts(document.querySelector("#integrityChart"), options);
+        chart.render();
+    </script>
+    @endscript
 </div>
