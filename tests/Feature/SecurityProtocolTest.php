@@ -28,19 +28,24 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Attempt from wrong IP/Domain
-        $response = $this->withHeaders([
-            'X-License-Key' => 'LIC-TEST',
-            'X-API-Secret' => 'SEC-TEST',
-        ])->get('/api/test-secure', [
-            'REMOTE_ADDR' => '9.9.9.9'
-        ]);
+        // Attempt from wrong IP/Domain - 3 strikes needed for suspension now
+        for ($i = 1; $i <= 3; $i++) {
+            $response = $this->withHeaders([
+                'X-License-Key' => 'LIC-TEST',
+                'X-API-Secret' => 'SEC-TEST',
+            ])->get('/api/test-secure');
 
-        $response->assertStatus(401);
-        $this->assertFalse($license->fresh()->is_active);
+            $response->assertStatus(401);
+            if ($i < 3) {
+                $this->assertTrue($license->fresh()->is_active);
+            } else {
+                $this->assertFalse($license->fresh()->is_active);
+            }
+        }
+
         $this->assertDatabaseHas('breach_logs', [
             'license_id' => $license->id,
-            'attempted_ip' => '127.0.0.1', // Default test IP
+            'attempted_ip' => '127.0.0.1',
         ]);
     }
 
@@ -57,9 +62,6 @@ class SecurityProtocolTest extends TestCase
             'ip_lock' => '127.0.0.1',
             'is_active' => true,
         ]);
-
-        // Mock API route
-        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
 
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-MATCH',
