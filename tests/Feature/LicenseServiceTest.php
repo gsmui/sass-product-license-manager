@@ -43,7 +43,7 @@ class LicenseServiceTest extends TestCase
             'last_cooldown_at' => now(),
         ]);
 
-        $result = $this->service->updateLock($license, 'new-domain.com', '1.1.1.1');
+        $result = $this->service->updateLock($license, 'new-domain.com', '1.1.1.1', 'HWID-1');
 
         $this->assertFalse($result['success']);
         $this->assertStringContainsString('Cooldown active', $result['error']);
@@ -61,9 +61,10 @@ class LicenseServiceTest extends TestCase
             'last_cooldown_at' => now()->subDays(31),
         ]);
 
-        $result = $this->service->updateLock($license, 'new-domain.com', '1.1.1.1');
+        $result = $this->service->updateLock($license, 'new-domain.com', '1.1.1.1', 'HWID-1');
 
         $this->assertTrue($result['success']);
         $this->assertEquals('new-domain.com', $license->fresh()->domain_lock);
+        $this->assertEquals('HWID-1', $license->fresh()->hwid_lock);
     }
 }
