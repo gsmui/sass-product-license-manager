@@ -16,7 +16,7 @@ class LicenseService
         ];
     }
 
-    public function updateLock(License $license, string $domain, string $ip): array
+    public function updateLock(License $license, string $domain, string $ip, ?string $hwid = null): array
     {
         $cooldownDays = 30;
 
@@ -30,6 +30,7 @@ class LicenseService
         $license->update([
             'domain_lock' => $domain,
             'ip_lock' => $ip,
+            'hwid_lock' => $hwid,
             'last_cooldown_at' => now(),
         ]);
 
