@@ -8,6 +8,7 @@ use App\Models\License;
 use App\Models\BreachLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class SecurityProtocolTest extends TestCase
@@ -17,7 +18,7 @@ class SecurityProtocolTest extends TestCase
     public function test_quad_lock_middleware_denies_access_on_mismatch()
     {
         $user = User::factory()->create();
-        $product = Product::factory()->create(['price' => 100]);
+        $product = Product::create(['name' => 'Secure Product', 'price' => 100]);
         $license = License::create([
             'user_id' => $user->id,
             'product_id' => $product->id,
@@ -28,15 +29,27 @@ class SecurityProtocolTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Attempt from wrong IP/Domain
-        $response = $this->withHeaders([
+        // Mock API route
+        Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+
+        // Strike 1
+        $this->withHeaders([
             'X-License-Key' => 'LIC-TEST',
             'X-API-Secret' => 'SEC-TEST',
-        ])->get('/api/test-secure', [
-            'REMOTE_ADDR' => '9.9.9.9'
-        ]);
+        ])->get('/api/test-secure')->assertStatus(401);
 
-        $response->assertStatus(401);
+        // Strike 2
+        $this->withHeaders([
+            'X-License-Key' => 'LIC-TEST',
+            'X-API-Secret' => 'SEC-TEST',
+        ])->get('/api/test-secure')->assertStatus(401);
+
+        // Strike 3 - SUSPENSION
+        $this->withHeaders([
+            'X-License-Key' => 'LIC-TEST',
+            'X-API-Secret' => 'SEC-TEST',
+        ])->get('/api/test-secure')->assertStatus(401);
+
         $this->assertFalse($license->fresh()->is_active);
         $this->assertDatabaseHas('breach_logs', [
             'license_id' => $license->id,
@@ -47,7 +60,7 @@ class SecurityProtocolTest extends TestCase
     public function test_quad_lock_middleware_allows_access_on_match()
     {
         $user = User::factory()->create();
-        $product = Product::factory()->create(['price' => 100]);
+        $product = Product::create(['name' => 'Match Product', 'price' => 100]);
         $license = License::create([
             'user_id' => $user->id,
             'product_id' => $product->id,
@@ -59,7 +72,7 @@ class SecurityProtocolTest extends TestCase
         ]);
 
         // Mock API route
-        \Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
+        Route::middleware('sentinel')->get('/api/test-secure', fn() => response()->json(['success' => true]));
 
         $response = $this->withHeaders([
             'X-License-Key' => 'LIC-MATCH',
